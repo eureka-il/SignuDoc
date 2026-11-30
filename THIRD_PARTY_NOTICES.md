@@ -21,6 +21,14 @@ replace the licenses for redistributed third-party files.
 - **License:** SIL Open Font License 1.1
 - **Full license text:** `src/assets/fonts/LICENSE-NotoSans-OFL.txt`
 
+### 2a. Noto Sans Hebrew fonts
+
+- **Bundled paths:** `src/assets/fonts/NotoSansHebrew-Regular.ttf`, `src/assets/fonts/NotoSansHebrew-Bold.ttf`
+- **Source project:** https://github.com/notofonts/hebrew (static weights 400 and 700, as packaged in `@expo-google-fonts/noto-sans-hebrew` 0.4.1; the package is MIT, the fonts are OFL)
+- **Used by:** `src/lib/services/pdf-fonts.ts` (Hebrew text on signed PDFs and audit certificates)
+- **License:** SIL Open Font License 1.1
+- **Full license text:** `src/assets/fonts/LICENSE-NotoSansHebrew-OFL.txt`
+
 ### 3. Noto Sans CJK JP font (modified)
 
 - **Bundled path:** `src/assets/fonts/NotoSansCJKjp-Regular.ttf`

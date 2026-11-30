@@ -113,11 +113,11 @@ test("a mixed line is split into runs, one per font", async () => {
 
 test("a character no font has becomes U+FFFD instead of failing", async () => {
   const pdfDocument = await PDFDocument.create();
-  const faces = await embedTextFaces(pdfDocument, ["مرحبا שלום 😀 ok"]);
+  const faces = await embedTextFaces(pdfDocument, ["สวัสดี 😀 ok"]);
   const page = pdfDocument.addPage([400, 100]);
 
   assert.doesNotThrow(() => {
-    faces.regular.drawText(page, "مرحبا שלום 😀 ok", {
+    faces.regular.drawText(page, "สวัสดี 😀 ok", {
       size: 12,
       x: 10,
       y: 50,
@@ -128,7 +128,7 @@ test("a character no font has becomes U+FFFD instead of failing", async () => {
 
   const text = await extractText(await pdfDocument.save());
 
-  assert.match(text, /�+ �+ � ok/);
+  assert.match(text, /�+ � ok/);
 });
 
 test("without a subsetter whole Latin fonts are embedded and CJK is left out", async () => {
@@ -207,4 +207,84 @@ test("typed signatures drawn with ligatures read back whole and keep their width
       `${name}: ${String(lines[index]!.width)} wide in the PDF, ${String(faces.signature.widthOfTextAtSize(name, size))} laid out`,
     );
   }
+});
+
+test("Hebrew is drawn with its own font, not as U+FFFD", async () => {
+  const names = ["ישראל ישראלי", "שלום עולם", "דנה כהן-לוי"];
+  const pdfDocument = await PDFDocument.create();
+  const faces = await embedTextFaces(pdfDocument, names, {
+    bold: true,
+    certificate: true,
+    signature: true,
+  });
+  const page = pdfDocument.addPage([612, 300]);
+
+  names.forEach((name, index) => {
+    faces.regular.drawText(page, name, {
+      size: 14,
+      x: 40,
+      y: 250 - index * 30,
+    });
+    faces.bold.drawText(page, name, { size: 14, x: 300, y: 250 - index * 30 });
+  });
+  faces.signature.drawText(page, names[0]!, { size: 24, x: 40, y: 100 });
+
+  const pdfBytes = await pdfDocument.save();
+  const text = await extractText(pdfBytes);
+
+  assert.ok(!text.includes("\ufffd"), `replacement characters in: ${text}`);
+
+  // Hebrew goes out in reading order and is turned when it is laid out, so
+  // copying or searching the PDF gives the name as it was typed.
+  for (const name of names) {
+    assert.ok(text.includes(name), `missing: ${name} in ${text}`);
+  }
+
+  // Latin, Hebrew and the CJK font's 14 MB must not all be embedded whole.
+  assert.ok(
+    pdfBytes.byteLength < 400_000,
+    `${String(pdfBytes.byteLength)} bytes`,
+  );
+});
+
+test("Hebrew alone does not pull in the CJK font", async () => {
+  const pdfDocument = await PDFDocument.create();
+
+  await embedTextFaces(pdfDocument, ["ישראל ישראלי"], { certificate: true });
+
+  const bytes = await pdfDocument.save();
+
+  assert.ok(bytes.byteLength < 400_000, `${String(bytes.byteLength)} bytes`);
+});
+
+test("a right-to-left line is drawn against the right edge of its box", async () => {
+  const pdfDocument = await PDFDocument.create();
+  const faces = await embedTextFaces(pdfDocument, ["שלום", "Hello"]);
+  const calls: number[] = [];
+  const page = {
+    drawText: (_text: string, options: { x: number }) => {
+      calls.push(options.x);
+    },
+  } as unknown as Parameters<typeof faces.regular.drawText>[0];
+
+  assert.equal(faces.regular.isRightToLeft("שלום"), true);
+  assert.equal(faces.regular.isRightToLeft("Hello שלום"), false);
+
+  faces.regular.drawText(page, "שלום", {
+    boxWidth: 200,
+    size: 12,
+    x: 10,
+    y: 0,
+  });
+  faces.regular.drawText(page, "Hello", {
+    boxWidth: 200,
+    size: 12,
+    x: 10,
+    y: 0,
+  });
+
+  const width = faces.regular.widthOfTextAtSize("שלום", 12);
+
+  assert.ok(Math.abs(calls[0]! - (10 + 200 - width)) < 0.001);
+  assert.equal(calls[1], 10);
 });

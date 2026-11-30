@@ -4,6 +4,8 @@ import path from "node:path";
 import fontkit from "@pdf-lib/fontkit";
 import type { Color, PDFDocument, PDFFont, PDFPage } from "pdf-lib";
 
+import { isRightToLeftCodePoint, toVisualOrder } from "./pdf-bidi.ts";
+
 // Fonts for the text SignuDoc draws into finished PDFs: field values on the
 // signed document, and every line of the audit certificate.
 //
@@ -17,8 +19,11 @@ import type { Color, PDFDocument, PDFFont, PDFPage } from "pdf-lib";
 // fonts that some readers cannot open, so the subset is cut with HarfBuzz
 // and embedded whole.
 //
-// Not handled: right-to-left scripts (Arabic, Hebrew) and scripts that need
-// glyph shaping (Thai, the Indic scripts). Those draw as "\uFFFD".
+// Hebrew is drawn with Noto Sans Hebrew. Text is put in visual order before
+// it is drawn (pdf-bidi.ts), and TextFace.drawText can right-align it.
+//
+// Not handled: Arabic and scripts that need glyph shaping (Thai, the Indic
+// scripts). Those draw as "\uFFFD".
 
 const FONT_DIRECTORY = path.join(process.cwd(), "src", "assets", "fonts");
 
@@ -30,6 +35,10 @@ const FONT_READERS = {
   bold: () => fs.readFile(path.join(FONT_DIRECTORY, "NotoSans-Bold.ttf")),
   cjk: () =>
     fs.readFile(path.join(FONT_DIRECTORY, "NotoSansCJKjp-Regular.ttf")),
+  hebrew: () =>
+    fs.readFile(path.join(FONT_DIRECTORY, "NotoSansHebrew-Regular.ttf")),
+  hebrewBold: () =>
+    fs.readFile(path.join(FONT_DIRECTORY, "NotoSansHebrew-Bold.ttf")),
   regular: () => fs.readFile(path.join(FONT_DIRECTORY, "NotoSans-Regular.ttf")),
   signature: () =>
     fs.readFile(path.join(FONT_DIRECTORY, "GreatVibes-Regular.ttf")),
@@ -350,16 +359,29 @@ export type TextRun = {
 /** A font with fallbacks: each character is drawn by the first font that has it. */
 export class TextFace {
   private readonly fonts: readonly FaceFont[];
+  private readonly rightToLeftFonts: readonly FaceFont[];
 
-  constructor(fonts: readonly FaceFont[]) {
+  /**
+   * `rightToLeftFonts` go first for a right-to-left piece of text: its
+   * spaces and punctuation then come from the Hebrew font with its letters,
+   * so the whole piece is one string, and fontkit turns it as one.
+   */
+  constructor(
+    fonts: readonly FaceFont[],
+    rightToLeftFonts: readonly FaceFont[] = [],
+  ) {
     if (fonts.length === 0) {
       throw new Error("A text face needs at least one font.");
     }
 
     this.fonts = fonts;
+    this.rightToLeftFonts = rightToLeftFonts;
   }
 
-  runs(value: string): TextRun[] {
+  runs(value: string, rightToLeft = false): TextRun[] {
+    const fonts = rightToLeft
+      ? [...this.rightToLeftFonts, ...this.fonts]
+      : this.fonts;
     const runs: TextRun[] = [];
     let current: FaceFont | null = null;
     let buffer = "";
@@ -371,14 +393,14 @@ export class TextFace {
         // A space stays with the text before it.
         codePoint === 0x20 && current
           ? current
-          : this.fonts.find((entry) => entry.characters.has(codePoint));
+          : fonts.find((entry) => entry.characters.has(codePoint));
 
       if (!next) {
-        const replacement = this.fonts.find((entry) =>
+        const replacement = fonts.find((entry) =>
           entry.characters.has(REPLACEMENT_CHARACTER),
         );
 
-        next = replacement ?? this.fonts[0]!;
+        next = replacement ?? fonts[0]!;
         drawn = replacement ? String.fromCodePoint(REPLACEMENT_CHARACTER) : "?";
       }
 
@@ -405,22 +427,51 @@ export class TextFace {
     );
   }
 
+  /** True when the line reads right to left: its first strong letter is Hebrew or Arabic. */
+  isRightToLeft(value: string): boolean {
+    return toVisualOrder(toDrawableText(value)).rtl;
+  }
+
+  /**
+   * Draws one line. Hebrew is put in visual order first, so a name, a number
+   * and a Latin word in one line each read the right way round.
+   *
+   * `boxWidth` is the width of the space the line sits in, starting at `x`.
+   * A right-to-left line is then drawn against its right edge, where it
+   * starts; any other line stays at `x`.
+   */
   drawText(
     page: PDFPage,
     value: string,
-    options: { color?: Color; size: number; x: number; y: number },
+    options: {
+      boxWidth?: number;
+      color?: Color;
+      size: number;
+      x: number;
+      y: number;
+    },
   ): void {
+    const visual = toVisualOrder(toDrawableText(value));
     let x = options.x;
 
-    for (const run of this.runs(value)) {
-      page.drawText(run.text, {
-        color: options.color,
-        font: run.font,
-        size: options.size,
-        x,
-        y: options.y,
-      });
-      x += run.font.widthOfTextAtSize(run.text, options.size);
+    if (visual.rtl && options.boxWidth !== undefined) {
+      x += Math.max(
+        0,
+        options.boxWidth - this.widthOfTextAtSize(visual.text, options.size),
+      );
+    }
+
+    for (const segment of visual.segments) {
+      for (const run of this.runs(segment.text, segment.rtl)) {
+        page.drawText(run.text, {
+          color: options.color,
+          font: run.font,
+          size: options.size,
+          x,
+          y: options.y,
+        });
+        x += run.font.widthOfTextAtSize(run.text, options.size);
+      }
     }
   }
 }
@@ -512,8 +563,17 @@ export async function embedTextFaces(
     options.bold ? loadFont("bold") : null,
     options.signature ? loadFont("signature") : null,
   ]);
+  const needsHebrew = [...codePoints].some((codePoint) =>
+    isRightToLeftCodePoint(codePoint),
+  );
+  const [hebrew, hebrewBold] = await Promise.all([
+    needsHebrew ? loadFont("hebrew") : null,
+    needsHebrew && options.bold ? loadFont("hebrewBold") : null,
+  ]);
+  // The CJK font is only for what neither of the other fonts has.
   const needsCjk = [...codePoints].some(
-    (codePoint) => !regular.characters.has(codePoint),
+    (codePoint) =>
+      !regular.characters.has(codePoint) && !hebrew?.characters.has(codePoint),
   );
   const cjk = needsCjk ? await loadFont("cjk") : null;
   let subset = options.subset ?? null;
@@ -567,8 +627,15 @@ export async function embedTextFaces(
   const boldFont = bold
     ? ((await embed(bold)) ?? (await embed(bold, { whole: true }))!)
     : regularFont;
+  const hebrewFont = hebrew
+    ? ((await embed(hebrew)) ?? (await embed(hebrew, { whole: true }))!)
+    : null;
+  const hebrewBoldFont = hebrewBold
+    ? ((await embed(hebrewBold)) ?? (await embed(hebrewBold, { whole: true }))!)
+    : hebrewFont;
   const cjkFont = cjk && subset ? await embed(cjk) : null;
   const fallbacks = cjkFont ? [cjkFont] : [];
+  const hebrewFallback = hebrewFont ? [hebrewFont] : [];
   // The script font is embedded whole, as it always was: a typed signature
   // should look the same in every document.
   const signatureFont = signature
@@ -576,12 +643,28 @@ export async function embedTextFaces(
     : null;
 
   return {
-    bold: new TextFace([boldFont, regularFont, ...fallbacks]),
-    regular: new TextFace([regularFont, ...fallbacks]),
-    signature: new TextFace([
-      ...(signatureFont ? [signatureFont] : []),
-      regularFont,
-      ...fallbacks,
-    ]),
+    bold: new TextFace(
+      [
+        boldFont,
+        ...(hebrewBoldFont ? [hebrewBoldFont] : []),
+        regularFont,
+        ...hebrewFallback,
+        ...fallbacks,
+      ],
+      hebrewBoldFont ? [hebrewBoldFont] : [],
+    ),
+    regular: new TextFace(
+      [regularFont, ...hebrewFallback, ...fallbacks],
+      hebrewFallback,
+    ),
+    signature: new TextFace(
+      [
+        ...(signatureFont ? [signatureFont] : []),
+        regularFont,
+        ...hebrewFallback,
+        ...fallbacks,
+      ],
+      hebrewFallback,
+    ),
   };
 }

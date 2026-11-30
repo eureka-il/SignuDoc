@@ -1999,3 +1999,42 @@ test("a Part 11 signature touched directly above and below places its manifestat
   assert.ok(joined.includes("2026-11-22 14:30:00 UTC"), joined);
   assert.ok(joined.includes("Meaning: Review"), joined);
 });
+
+const HEBREW_NAME = "ישראל ישראלי";
+const HEBREW_ANSWER = "גר ברחוב הרצל 5, תל אביב (קומה 3)";
+
+test("a Hebrew text answer is stamped in Hebrew, not as replacement characters", async () => {
+  const pdfBytes = await renderOneTextField(HEBREW_ANSWER);
+  const text = (await extractText(pdfBytes)).replace(/\s+/g, " ");
+
+  assert.ok(!text.includes("�"), text);
+
+  // The narrow box wraps the answer over several lines, which a reader may
+  // list in any order, so each word is looked for on its own.
+  for (const word of ["גר", "ברחוב", "הרצל", "תל", "אביב", "קומה"]) {
+    assert.ok(text.includes(word), `missing ${word} in ${text}`);
+  }
+});
+
+test("the certificate prints a Hebrew signer name and a Hebrew title", async () => {
+  const fixture = await makeFixture();
+  const pdfBytes = await renderEnvelopeCertificatePdf(
+    {
+      auditEvents: fixture.auditEvents,
+      envelope: { ...fixture.envelope, sourcePdfFilename: "הסכם רכישה.pdf" },
+      signers: fixture.signers.map((signer, index) =>
+        index === 0 ? { ...signer, name: HEBREW_NAME } : signer,
+      ),
+    },
+    { seal: saveUnsealed },
+  );
+  const text = (await extractText(pdfBytes)).replace(/\s+/g, " ");
+
+  assert.ok(!text.includes("�"), text);
+  assert.ok(text.includes(HEBREW_NAME), text);
+  assert.ok(text.includes(SECOND_SIGNER_NAME));
+  assert.ok(
+    pdfBytes.byteLength < 300_000,
+    `certificate is ${String(pdfBytes.byteLength)} bytes`,
+  );
+});

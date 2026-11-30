@@ -817,6 +817,7 @@ async function drawFieldValue(
 
       layout.lines.forEach((line, index) => {
         fonts.auditRegular.drawText(page, line, {
+          boxWidth: box.maxWidth,
           color: rgb(0.12, 0.12, 0.12),
           size,
           x: rect.xPt + box.padding,
