@@ -2112,4 +2112,14 @@ export const HE_UI: Readonly<Record<string, string>> = {
     "באתר אפשר להגדיר עד {MAX_WEBHOOK_ENDPOINTS} נקודות קצה של webhook. יש להסיר אחת קודם.",
   "This endpoint's old secret still signs until {value}, so receivers can switch. Make another new secret after that, or remove the endpoint and add it again to replace its secret now.":
     "סוד הנקודה הישן עדיין חותם עד {value}, כדי שהמקבלים יספיקו לעבור. אפשר ליצור סוד חדש נוסף אחרי כן, או להסיר את נקודת הקצה ולהוסיף אותה מחדש כדי להחליף את הסוד שלה מיד.",
+  "Step 3 of 4": "שלב 3 מתוך 4",
+  "Must be at least 15 characters": "לפחות 15 תווים",
+  "Shown in the header and in every email this site sends.": "מוצג בכותרת ובכל מייל שהאתר שולח.",
+  "Separate several domains with commas.": "כמה דומיינים מפרידים בפסיקים.",
+  "15 to 128 characters. Let your password manager make one.": "15 עד 128 תווים. מומלץ לתת למנהל הסיסמאות ליצור אחת.",
+  "The value of the SETUP_TOKEN environment variable on this deployment.": "הערך של משתנה הסביבה SETUP_TOKEN בפריסה הזו.",
+  "Type the email again to confirm erasure. This cannot be undone.": "יש להקליד שוב את המייל לאישור המחיקה. אי אפשר לבטל את הפעולה.",
+  "e.g., NDA - Client Bravo": "לדוגמה: הסכם סודיות - לקוח ברבו",
+  "6-digit code": "קוד בן 6 ספרות",
+  "Signers and people with an account are told to write here for help, and replies to this site's emails come here. You can change it in Settings.": "חותמים ובעלי חשבון מופנים לכתובת הזו לקבלת עזרה, ותשובות למיילים של האתר מגיעות אליה. אפשר לשנות אותה בהגדרות.",
 };

@@ -115,7 +115,7 @@ export function SignerDataPanel() {
           {tr("Download their data (JSON)")}
         </a>
         <FieldShell
-          helper="Type the email again to confirm erasure. This cannot be undone."
+          helper={tr("Type the email again to confirm erasure. This cannot be undone.")}
           label={tr("Confirm erasure")}
           name="signer-data-confirm"
           onChange={(event) => setConfirmation(event.target.value)}

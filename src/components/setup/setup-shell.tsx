@@ -448,7 +448,7 @@ function SetupForm({
           autoComplete="organization"
           disabled={isSubmitting}
           error={errors.organizationName}
-          helper="Shown in the header and in every email this site sends."
+          helper={tr("Shown in the header and in every email this site sends.")}
           label={tr("Organization name")}
           name="setup-organization-name"
           onChange={handleChange("organizationName")}
@@ -462,7 +462,7 @@ function SetupForm({
             autoComplete="off"
             disabled={isSubmitting}
             error={errors.supportAddress}
-            helper="Signers and people with an account are told to write here for help, and replies to this site's emails come here. You can change it in Settings."
+            helper={tr("Signers and people with an account are told to write here for help, and replies to this site's emails come here. You can change it in Settings.")}
             ignorePasswordManagers
             label={tr("Support email")}
             name="setup-support-address"
@@ -506,7 +506,7 @@ function SetupForm({
               autoComplete="new-password"
               disabled={isSubmitting}
               error={errors.password}
-              helper="15 to 128 characters. Let your password manager make one."
+              helper={tr("15 to 128 characters. Let your password manager make one.")}
               label={tr("Password")}
               // No maxLength: the browser would cut a longer password short
               // without a word, and the account would get a password other
@@ -546,7 +546,7 @@ function SetupForm({
             autoComplete="off"
             disabled={isSubmitting}
             error={errors.setupToken}
-            helper="The value of the SETUP_TOKEN environment variable on this deployment."
+            helper={tr("The value of the SETUP_TOKEN environment variable on this deployment.")}
             // Not a password of the account being made, so a password
             // manager should neither fill nor save it.
             ignorePasswordManagers

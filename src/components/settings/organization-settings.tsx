@@ -270,7 +270,7 @@ export function OrganizationSettings({
             <FieldShell
               disabled={isSaving}
               error={errors.organizationName}
-              helper="Shown in the header and in every email this site sends."
+              helper={tr("Shown in the header and in every email this site sends.")}
               label={tr("Organization name")}
               name="organization-name"
               onChange={handleChange("organizationName")}
@@ -337,7 +337,7 @@ export function OrganizationSettings({
                 <FieldShell
                   disabled={isSaving}
                   error={errors.allowedEmailDomains}
-                  helper="Separate several domains with commas."
+                  helper={tr("Separate several domains with commas.")}
                   label={tr("Email domains")}
                   name="allowed-email-domains"
                   onChange={handleChange("allowedEmailDomains")}

@@ -193,7 +193,7 @@ function SignupFormCard({
               autoComplete="new-password"
               disabled={formLocked}
               error={errors.password}
-              helper="Must be at least 15 characters"
+              helper={tr("Must be at least 15 characters")}
               label={tr("Password")}
               name="signup-password"
               onChange={onPasswordChange}
