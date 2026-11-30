@@ -19,6 +19,7 @@ import {
   ServiceConfigurationError,
 } from "./service-config.ts";
 import { tr } from "../i18n/index.ts";
+import { relayInvitation } from "./invitation-hook.ts";
 
 // The addresses mail is sent from and replied to are not needed here: they
 // come from RESEND_FROM_EMAIL and SUPPORT_EMAIL when those are set, and from
@@ -400,6 +401,11 @@ export function createEmailService({
 
   return {
     async send(message, options) {
+      // EUREKA: the host app may take over delivery of a signer's link (WhatsApp).
+      if (await relayInvitation(message, env)) {
+        return { accepted: [message.to], rejected: [] };
+      }
+
       const config = await resolveAddresses();
       const { data, error } = await sendWithinRateLimit(
         () =>
