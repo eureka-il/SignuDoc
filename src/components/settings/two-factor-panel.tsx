@@ -425,7 +425,7 @@ export function TwoFactorPanel({
                     <FieldShell
                       autoComplete="one-time-code"
                       disabled={isBusy}
-                      label="6-digit code"
+                      label={tr("6-digit code")}
                       name="two-factor-setup-code"
                       onChange={(event) => {
                         setCode(event.target.value);

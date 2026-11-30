@@ -407,11 +407,11 @@ function PrepareLiveShellNoSigners({ envelopeId }: { envelopeId: string }) {
   return (
     <CanvasShell
       backHref={`/envelopes/${envelopeId}/signers`}
-      backLabel="Back"
+      backLabel={tr("Back")}
       nextDisabled
-      nextLabel="Next →"
-      stepLabel="Step 3 of 4"
-      title='"Document"'
+      nextLabel={tr("Next →")}
+      stepLabel={tr("Step 3 of 4")}
+      title={`"${tr("Document")}"`}
     >
       <div className="flex min-h-[calc(100vh-73px)] items-center justify-center p-4 sm:p-6 lg:p-8">
         <section className="panel w-full max-w-[520px] p-8 text-center sm:p-10">
@@ -439,11 +439,11 @@ function PrepareLiveShellError({ envelopeId }: { envelopeId: string }) {
   return (
     <CanvasShell
       backHref={`/envelopes/${envelopeId}/signers`}
-      backLabel="Back"
+      backLabel={tr("Back")}
       nextDisabled
-      nextLabel="Next →"
-      stepLabel="Step 3 of 4"
-      title='"Document"'
+      nextLabel={tr("Next →")}
+      stepLabel={tr("Step 3 of 4")}
+      title={`"${tr("Document")}"`}
     >
       <div className="flex min-h-[calc(100vh-73px)] items-center justify-center p-4 sm:p-6 lg:p-8">
         <section className="panel w-full max-w-[520px] p-8 text-center sm:p-10">
@@ -941,13 +941,13 @@ function PrepareLiveShellContent({
   return (
     <CanvasShell
       backHref={backHref}
-      backLabel="Back"
+      backLabel={tr("Back")}
       nextDisabled={!canContinue}
-      nextLabel="Next →"
+      nextLabel={tr("Next →")}
       nextLoading={isContinuing}
       onBack={(event) => void handleBack(event)}
       onNext={handleContinue}
-      stepLabel="Step 3 of 4"
+      stepLabel={tr("Step 3 of 4")}
       title={`"${record.title}"`}
     >
       <div className="grid min-h-[calc(100vh-73px)] lg:grid-cols-[272px_minmax(0,1fr)_304px]">

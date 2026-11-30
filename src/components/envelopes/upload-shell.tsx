@@ -151,7 +151,7 @@ function UploadShellLayout({
             maxLength={ENVELOPE_TITLE_MAX_LENGTH}
             name="envelope-title"
             onChange={onTitleChange}
-            placeholder="e.g., NDA - Client Bravo"
+            placeholder={tr("e.g., NDA - Client Bravo")}
             readOnly={false}
             value={title}
           />

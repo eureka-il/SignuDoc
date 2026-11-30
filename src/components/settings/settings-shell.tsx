@@ -655,7 +655,7 @@ export function SettingsShell({
                   <FieldShell
                     disabled={isBusy}
                     error={passwordErrors.newPassword}
-                    helper="Must be at least 15 characters"
+                    helper={tr("Must be at least 15 characters")}
                     label={tr("New password")}
                     name="newPassword"
                     onChange={handlePasswordChange("newPassword")}

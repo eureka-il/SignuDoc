@@ -720,7 +720,7 @@ function ResetPasswordCard({ resetToken }: { resetToken: string }) {
             autoComplete="new-password"
             disabled={formLocked}
             error={error ?? undefined}
-            helper="Must be at least 15 characters"
+            helper={tr("Must be at least 15 characters")}
             label={tr("New password")}
             name="reset-password"
             onChange={(event) => {
