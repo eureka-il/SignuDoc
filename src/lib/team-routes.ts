@@ -13,6 +13,7 @@ import {
 } from "./security/request.ts";
 import { listTeams, TeamError, type TeamActor } from "./teams.ts";
 import { readLimitedBody } from "./utils/limited-body.ts";
+import { tr } from "./i18n/index.ts";
 
 // What the routes under /api/admin/teams share: an administrator's session,
 // a rate limit on changes, and the answer, which is always the list of
@@ -86,7 +87,7 @@ export async function handleTeamChange(
     });
 
     return NextResponse.json(
-      { error: "That change could not be saved." },
+      { error: tr("That change could not be saved.") },
       { headers: noStore, status: 500 },
     );
   }

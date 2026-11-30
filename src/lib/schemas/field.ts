@@ -20,6 +20,7 @@ import {
   optionalTrimmedString,
   unixTimestampSchema,
 } from "./common.ts";
+import { tr } from "../i18n/index.ts";
 
 const alwaysRequiredFieldTypeSet: ReadonlySet<FieldType> = new Set(
   alwaysRequiredFieldTypes,
@@ -39,7 +40,10 @@ const fieldOptionSchema = z
   .trim()
   .min(1)
   .max(MAX_FIELD_OPTION_LENGTH)
-  .refine(isWellFormedUnicode, "Each choice must contain valid Unicode text");
+  .refine(
+    isWellFormedUnicode,
+    tr("Each choice must contain valid Unicode text"),
+  );
 
 export const MAX_DRAWN_SIGNATURE_BYTES = 256 * 1024;
 const MAX_DRAWN_SIGNATURE_DATA_URL_LENGTH =
@@ -69,7 +73,7 @@ export const fieldPlacementSchema = z
     if (field.label !== undefined && !isWellFormedUnicode(field.label)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Field label must contain valid Unicode text",
+        message: tr("Field label must contain valid Unicode text"),
         path: ["label"],
       });
     }
@@ -77,7 +81,7 @@ export const fieldPlacementSchema = z
     if (field.options !== undefined && field.type !== "dropdown") {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Only dropdown fields have choices",
+        message: tr("Only dropdown fields have choices"),
         path: ["options"],
       });
     }
@@ -88,7 +92,7 @@ export const fieldPlacementSchema = z
     ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Each choice in a dropdown must be different",
+        message: tr("Each choice in a dropdown must be different"),
         path: ["options"],
       });
     }
@@ -99,7 +103,7 @@ export const fieldPlacementSchema = z
         message:
           field.type === "radio"
             ? "A radio button must belong to a group"
-            : "Only radio buttons belong to a group",
+            : tr("Only radio buttons belong to a group"),
         path: ["groupId"],
       });
     }
@@ -107,7 +111,7 @@ export const fieldPlacementSchema = z
     if (field.x + field.width > 1.000001) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Field width extends beyond the page bounds",
+        message: tr("Field width extends beyond the page bounds"),
         path: ["width"],
       });
     }
@@ -115,7 +119,7 @@ export const fieldPlacementSchema = z
     if (field.y + field.height > 1.000001) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Field height extends beyond the page bounds",
+        message: tr("Field height extends beyond the page bounds"),
         path: ["height"],
       });
     }
@@ -163,8 +167,9 @@ export const fieldPlacementListSchema = z
       ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message:
+          message: tr(
             "The buttons in a radio group must have the same signer and be required or optional together",
+          ),
           path: [index, "groupId"],
         });
       }
@@ -229,7 +234,7 @@ const drawnSignatureSubmissionSchema = z.object({
     .min(1)
     .max(
       MAX_DRAWN_SIGNATURE_DATA_URL_LENGTH,
-      "Drawn signature image data is too large.",
+      tr("Drawn signature image data is too large."),
     ),
 });
 

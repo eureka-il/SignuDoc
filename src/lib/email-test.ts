@@ -8,6 +8,7 @@ import { withUserEmailLegalFooter } from "./services/email-legal-footer.ts";
 import { getBranding, getSettings, markEmailReady } from "./settings.ts";
 import { type EnvSource } from "./utils/env.ts";
 import { escapeHtml } from "./utils/html.ts";
+import { tr } from "./i18n/index.ts";
 
 export type TestEmailResult =
   { sent: true; to: string } | { sent: false; message: string };
@@ -34,9 +35,12 @@ export async function sendTestEmail({
     const branding = await getBranding(env);
     const { productName } = branding;
     const textBody = [
-      `Hi ${name},`,
+      tr("Hi {name},", { name: name }),
       "",
-      `This is a test message from ${productName}. If you are reading it, email is working.`,
+      tr(
+        "This is a test message from {productName}. If you are reading it, email is working.",
+        { productName: productName },
+      ),
     ].join("\n");
     const htmlBody = [
       `<p>Hi ${escapeHtml(name)},</p>`,
@@ -55,7 +59,9 @@ export async function sendTestEmail({
 
     await (emailService ?? createEmailService({ env })).send({
       htmlBody: content.htmlBody,
-      subject: `Test email from ${productName}`,
+      subject: tr("Test email from {productName}", {
+        productName: productName,
+      }),
       template: "test_email",
       textBody: content.textBody,
       to,
@@ -75,7 +81,7 @@ export async function sendTestEmail({
       message:
         error instanceof Error && error.message
           ? error.message
-          : "The test email could not be sent.",
+          : tr("The test email could not be sent."),
       sent: false,
     };
   }

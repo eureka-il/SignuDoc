@@ -61,8 +61,8 @@ export function SigningDoneShell({
           <p className="mx-auto mt-4 max-w-[480px] text-base leading-7 text-(--secondary)">
             {tr(
               approved
-                ? 'Your approval has been recorded for "{title}".'
-                : 'Your signature has been recorded for "{title}".',
+                ? tr('Your approval has been recorded for "{title}".')
+                : tr('Your signature has been recorded for "{title}".'),
               { title: resolvedEnvelopeTitle },
             )}
           </p>

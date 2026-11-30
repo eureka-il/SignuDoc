@@ -12,6 +12,7 @@ import {
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
 import { DocumentImportError } from "@/lib/services/document-import";
 import { createDraftFromTemplate, TemplateError } from "@/lib/templates";
+import { tr } from "@/lib/i18n";
 
 type UseTemplateRouteContext = {
   params: Promise<{
@@ -55,7 +56,7 @@ export async function POST(request: Request, context: UseTemplateRouteContext) {
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
-        { error: error.issues[0]?.message ?? "Invalid template request." },
+        { error: error.issues[0]?.message ?? tr("Invalid template request.") },
         { status: 400 },
       );
     }
@@ -83,7 +84,7 @@ export async function POST(request: Request, context: UseTemplateRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "Unable to start an envelope from this template." },
+      { error: tr("Unable to start an envelope from this template.") },
       { status: 500 },
     );
   }

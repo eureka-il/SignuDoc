@@ -11,6 +11,7 @@ import {
   eraseSignerData,
   exportSignerData,
 } from "@/lib/signer-data";
+import { tr } from "@/lib/i18n";
 
 // Signer data requests (access, portability, erasure). Administrators only.
 
@@ -50,7 +51,7 @@ function errorResponse(error: unknown, request: Request) {
   });
 
   return NextResponse.json(
-    { error: "That request could not be completed." },
+    { error: tr("That request could not be completed.") },
     { status: 500 },
   );
 }

@@ -17,6 +17,7 @@ import {
   getRequestPathname,
   getRequestUserAgent,
 } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeSignerCorrectionRouteContext = {
   params: Promise<{
@@ -82,7 +83,7 @@ export async function PATCH(
       const issue = error.issues[0];
 
       return NextResponse.json(
-        { error: issue?.message ?? "Invalid signer correction." },
+        { error: issue?.message ?? tr("Invalid signer correction.") },
         { headers: noStore, status: 400 },
       );
     }
@@ -103,7 +104,7 @@ export async function PATCH(
     });
 
     return NextResponse.json(
-      { error: "Unable to correct this signer." },
+      { error: tr("Unable to correct this signer.") },
       { headers: noStore, status: 500 },
     );
   }

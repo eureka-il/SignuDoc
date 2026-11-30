@@ -14,6 +14,7 @@ import {
   getRequestPathname,
   getRequestUserAgent,
 } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeDeadlineRouteContext = {
   params: Promise<{
@@ -58,7 +59,7 @@ export async function POST(
 
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Choose a deadline between 1 and 365 days from now." },
+      { error: tr("Choose a deadline between 1 and 365 days from now.") },
       { headers: noStore, status: 400 },
     );
   }
@@ -94,7 +95,7 @@ export async function POST(
     });
 
     return NextResponse.json(
-      { error: "Unable to change the deadline." },
+      { error: tr("Unable to change the deadline.") },
       { headers: noStore, status: 500 },
     );
   }

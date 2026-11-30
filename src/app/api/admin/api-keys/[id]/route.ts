@@ -8,6 +8,7 @@ import {
   getRequestPathname,
   getRequestUserAgent,
 } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 const noStore = { "cache-control": "private, no-store" };
 
@@ -56,7 +57,7 @@ export async function DELETE(request: Request, context: ApiKeyRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "The key could not be revoked." },
+      { error: tr("The key could not be revoked.") },
       { headers: noStore, status: 500 },
     );
   }

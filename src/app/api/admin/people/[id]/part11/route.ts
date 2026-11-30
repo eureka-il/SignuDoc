@@ -17,6 +17,7 @@ import {
   getRequestPathname,
   getRequestUserAgent,
 } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type PersonRouteContext = {
   params: Promise<{
@@ -79,7 +80,7 @@ export async function POST(request: Request, context: PersonRouteContext) {
         break;
       default:
         return NextResponse.json(
-          { error: "Choose verify, revoke or unlock." },
+          { error: tr("Choose verify, revoke or unlock.") },
           { headers: noStore, status: 400 },
         );
     }
@@ -105,7 +106,7 @@ export async function POST(request: Request, context: PersonRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "That change could not be saved." },
+      { error: tr("That change could not be saved.") },
       { headers: noStore, status: 500 },
     );
   }

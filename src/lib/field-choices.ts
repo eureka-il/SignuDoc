@@ -226,8 +226,9 @@ export function countAnswerableFields<
   return total;
 }
 
-export const DROPDOWN_ENTRY_MESSAGE =
-  "Choose one of the listed options in each dropdown.";
+export const DROPDOWN_ENTRY_MESSAGE = tr(
+  "Choose one of the listed options in each dropdown.",
+);
 
 /**
  * What is wrong with what a signer entered in a number or dropdown field,

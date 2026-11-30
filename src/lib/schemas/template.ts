@@ -13,6 +13,7 @@ import {
   nonEmptyStringSchema,
 } from "./common.ts";
 import { duplicateSignerEmailMessage } from "./signer.ts";
+import { tr } from "../i18n/index.ts";
 
 export const MAX_TEMPLATE_ROLE_NAME_LENGTH = 60;
 
@@ -20,8 +21,9 @@ export const templateNameSchema = envelopeTitleSchema;
 export const templateRoleNameSchema = nonEmptyStringSchema.max(
   MAX_TEMPLATE_ROLE_NAME_LENGTH,
 );
-export const duplicateRoleNameMessage =
-  "Give each signer in the template a different name.";
+export const duplicateRoleNameMessage = tr(
+  "Give each signer in the template a different name.",
+);
 
 /** One place in a template's signing order, such as "Client". */
 export const templateRoleSchema = z.object({
@@ -59,7 +61,7 @@ export const templateRolesSchema = z
       if (ids.has(role.id)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Each signer in the template must be unique.",
+          message: tr("Each signer in the template must be unique."),
           path: [index, "id"],
         });
       }

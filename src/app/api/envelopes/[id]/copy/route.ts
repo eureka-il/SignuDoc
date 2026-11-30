@@ -10,6 +10,7 @@ import {
   buildRateLimitKey,
 } from "@/lib/security/route-controls";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeCopyRouteContext = {
   params: Promise<{
@@ -62,7 +63,7 @@ export async function POST(
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
-        { error: error.issues[0]?.message ?? "Invalid copy request." },
+        { error: error.issues[0]?.message ?? tr("Invalid copy request.") },
         { headers: noStore, status: 400 },
       );
     }
@@ -83,7 +84,7 @@ export async function POST(
     });
 
     return NextResponse.json(
-      { error: "Unable to copy this envelope." },
+      { error: tr("Unable to copy this envelope.") },
       { headers: noStore, status: 500 },
     );
   }

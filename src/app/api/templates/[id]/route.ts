@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db/connection";
 import { logRouteError } from "@/lib/security/logging";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
 import { deleteTemplate, TemplateError } from "@/lib/templates";
+import { tr } from "@/lib/i18n";
 
 type TemplateRouteContext = {
   params: Promise<{
@@ -43,7 +44,7 @@ export async function DELETE(request: Request, context: TemplateRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "Unable to delete this template." },
+      { error: tr("Unable to delete this template.") },
       { status: 500 },
     );
   }

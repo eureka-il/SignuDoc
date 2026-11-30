@@ -20,6 +20,7 @@ import {
   getRequestUserAgent,
 } from "@/lib/security/request";
 import { getSettings } from "@/lib/settings";
+import { tr } from "@/lib/i18n";
 
 const noStore = { "cache-control": "private, no-store" };
 
@@ -76,8 +77,9 @@ export async function POST(request: Request) {
   if (!name || !scope || expiresInDays === undefined) {
     return NextResponse.json(
       {
-        error:
+        error: tr(
           "Give the key a name of up to 80 characters, read or write access, and an expiry of 30, 90 or 365 days or none.",
+        ),
       },
       { headers: noStore, status: 400 },
     );
@@ -112,7 +114,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "The key could not be created." },
+      { error: tr("The key could not be created.") },
       { headers: noStore, status: 500 },
     );
   }

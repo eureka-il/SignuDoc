@@ -25,10 +25,16 @@ import {
   type SignatureMeaning,
 } from "@/lib/types/domain";
 import { getSignerPalette } from "./signer-palette";
+import { tr } from "@/lib/i18n";
 
-const envelopeSteps = ["Upload", "Signers", "Place fields", "Review"];
+const envelopeSteps = [
+  tr("Upload"),
+  tr("Signers"),
+  tr("Place fields"),
+  tr("Review"),
+];
 const validEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const genericSubmitError = "Something went wrong. Please try again.";
+const genericSubmitError = tr("Something went wrong. Please try again.");
 
 type SignersShellProps = {
   envelopeId: string;
@@ -147,13 +153,13 @@ const SIGNER_CHECK_CHOICES: readonly {
   label: string;
   value: SignerCheckChoice;
 }[] = [
-  { label: "No extra check", value: "none" },
+  { label: tr("No extra check"), value: "none" },
   {
-    label: "Email them a one-time code when they open the link",
+    label: tr("Email them a one-time code when they open the link"),
     value: "email_code",
   },
   {
-    label: "Ask for an access code you give them yourself",
+    label: tr("Ask for an access code you give them yourself"),
     value: "access_code",
   },
 ];
@@ -219,14 +225,14 @@ function buildCopyRecipientErrors(
     const normalizedEmail = recipient.email.trim().toLowerCase();
 
     if (recipient.name.trim().length === 0) {
-      errors.name = "Name is required";
+      errors.name = tr("Name is required");
     }
 
     if (
       normalizedEmail.length === 0 ||
       !validEmailPattern.test(normalizedEmail)
     ) {
-      errors.email = "Enter a valid email address";
+      errors.email = tr("Enter a valid email address");
     } else if (taken.has(normalizedEmail)) {
       errors.email = duplicateCopyRecipientEmailMessage;
     }
@@ -259,14 +265,14 @@ function buildSignerErrors(signers: readonly ShellSigner[]) {
     const normalizedEmail = signer.email.trim().toLowerCase();
 
     if (normalizedName.length === 0) {
-      signerErrors.name = "Name is required";
+      signerErrors.name = tr("Name is required");
     }
 
     if (
       normalizedEmail.length === 0 ||
       !validEmailPattern.test(normalizedEmail)
     ) {
-      signerErrors.email = "Enter a valid email address";
+      signerErrors.email = tr("Enter a valid email address");
     } else if (emailCounts[normalizedEmail] > 1) {
       signerErrors.email = duplicateSignerEmailMessage;
     }
@@ -275,12 +281,12 @@ function buildSignerErrors(signers: readonly ShellSigner[]) {
     const keepsSavedCode = signer.hasAccessCode && !signer.removeAccessCode;
 
     if (signer.wantsAccessCode && accessCode.length === 0 && !keepsSavedCode) {
-      signerErrors.accessCode = "Type the code you will give them";
+      signerErrors.accessCode = tr("Type the code you will give them");
     } else if (
       accessCode.length > 0 &&
       (accessCode.length < 4 || accessCode.length > 64)
     ) {
-      signerErrors.accessCode = "Use 4 to 64 characters";
+      signerErrors.accessCode = tr("Use 4 to 64 characters");
     }
 
     errorsBySignerId[signer.localId] = signerErrors;
@@ -431,19 +437,29 @@ function SignerCard({
   const palette = getSignerPalette(index);
   const order = index + 1;
   const together = index > 0 && signer.withPrevious && !part11Mode;
-  const previous = previousStepLabel ?? `Signer ${String(order - 1)}`;
-  const finishes = previous.includes(" and ") ? "finish" : "finishes";
+  const previous =
+    previousStepLabel ?? tr("Signer {value}", { value: String(order - 1) });
+  // More than one number in the label ("Signers 1 and 2") means a group.
+  const finishes = tr(/\d\D+\d/.test(previous) ? "finish" : "finishes");
   let routeLabel: string;
 
   if (step === 1) {
     routeLabel =
       stepSize > 1
-        ? "Receives the invitation immediately after send, and signs at the same time as the others in step 1."
-        : "Receives the invitation immediately after send.";
+        ? tr(
+            "Receives the invitation immediately after send, and signs at the same time as the others in step 1.",
+          )
+        : tr("Receives the invitation immediately after send.");
   } else if (together) {
-    routeLabel = `Signs at the same time as Signer ${String(order - 1)}, once ${previous} ${finishes}.`;
+    routeLabel = tr(
+      "Signs at the same time as Signer {value}, once {previous} {finishes}.",
+      { value: String(order - 1), previous: previous, finishes: finishes },
+    );
   } else {
-    routeLabel = `Receives the document after ${previous} ${finishes}.`;
+    routeLabel = tr("Receives the document after {previous} {finishes}.", {
+      previous: previous,
+      finishes: finishes,
+    });
   }
 
   return (
@@ -463,7 +479,7 @@ function SignerCard({
                 className="size-2 rounded-full"
                 style={{ backgroundColor: palette.color }}
               />
-              Signer {order}
+              {tr("Signer")} {order}
               {signer.role === "approver" && !part11Mode ? " · Approver" : ""}
               {showStep ? ` · Step ${String(step)}` : ""}
             </span>
@@ -473,7 +489,7 @@ function SignerCard({
             {!part11Mode ? (
               <label className="flex items-center gap-2 text-[0.8125rem] font-semibold text-(--secondary)">
                 <select
-                  aria-label={`Signer ${order} role`}
+                  aria-label={tr("Signer {order} role", { order: order })}
                   className="field-input min-h-9 py-1"
                   disabled={disabled}
                   onChange={(event: ChangeEvent<HTMLSelectElement>) =>
@@ -483,9 +499,9 @@ function SignerCard({
                   }
                   value={signer.role}
                 >
-                  <option value="signer">Signs the document</option>
+                  <option value="signer">{tr("Signs the document")}</option>
                   <option value="approver">
-                    Approves or rejects it (no fields)
+                    {tr("Approves or rejects it (no fields)")}
                   </option>
                 </select>
               </label>
@@ -501,40 +517,40 @@ function SignerCard({
                   }
                   type="checkbox"
                 />
-                Sign at the same time as Signer {order - 1}
+                {tr("Sign at the same time as Signer")} {order - 1}
               </label>
             ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
-              aria-label={`Move signer ${order} earlier`}
+              aria-label={tr("Move signer {order} earlier", { order: order })}
               className="btn-quiet"
               disabled={disabled || !canMoveEarlier}
               onClick={() => onMove("earlier")}
               type="button"
             >
               <ChevronLeftIcon aria-hidden="true" className="-ms-1 size-4" />
-              Earlier
+              {tr("Earlier")}
             </button>
             <button
-              aria-label={`Move signer ${order} later`}
+              aria-label={tr("Move signer {order} later", { order: order })}
               className="btn-quiet"
               disabled={disabled || !canMoveLater}
               onClick={() => onMove("later")}
               type="button"
             >
-              Later
+              {tr("Later")}
               <ChevronRightIcon aria-hidden="true" className="-me-1 size-4" />
             </button>
             <button
-              aria-label={`Remove signer ${order}`}
+              aria-label={tr("Remove signer {order}", { order: order })}
               className="btn-quiet btn-quiet-danger"
               disabled={disabled || !canRemove}
               onClick={onRemove}
               type="button"
             >
-              Remove
+              {tr("Remove")}
             </button>
           </div>
         </div>
@@ -542,18 +558,18 @@ function SignerCard({
         <div className="grid gap-x-4 gap-y-1 md:grid-cols-2">
           <label className="grid auto-rows-min gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Name
+              {tr("Name")}
             </span>
             <input
               aria-invalid={nameError ? true : undefined}
-              aria-label={`Signer ${order} name`}
+              aria-label={tr("Signer {order} name", { order: order })}
               className="field-input"
               disabled={disabled}
               onChange={(event: ChangeEvent<HTMLInputElement>) =>
                 onChange("name", event.target.value)
               }
               onBlur={() => onBlur("name")}
-              placeholder="Jane Smith"
+              placeholder={tr("Jane Smith")}
               type="text"
               value={signer.name}
             />
@@ -570,11 +586,11 @@ function SignerCard({
 
           <label className="grid auto-rows-min gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Email
+              {tr("Email")}
             </span>
             <input
               aria-invalid={emailError ? true : undefined}
-              aria-label={`Signer ${order} email`}
+              aria-label={tr("Signer {order} email", { order: order })}
               className="field-input"
               disabled={disabled}
               onChange={(event: ChangeEvent<HTMLInputElement>) =>
@@ -600,17 +616,18 @@ function SignerCard({
         {part11Mode ? (
           <label className="grid gap-2 rounded-2xl bg-white p-4 text-sm text-(--fg) sm:p-5">
             <span className="font-bold text-(--fg)">
-              What this signature means
+              {tr("What this signature means")}
             </span>
             <span className="text-[0.8125rem] leading-5 text-(--secondary)">
-              Part 11 mode is on. The meaning is printed beside the signature
-              with the signer&apos;s name and the time. The signer needs an
-              account here with a confirmed email address, and an administrator
-              must have confirmed who they are.
+              {tr(
+                "Part 11 mode is on. The meaning is printed beside the signature with the signer's name and the time. The signer needs an account here with a confirmed email address, and an administrator must have confirmed who they are.",
+              )}
             </span>
             <select
               aria-invalid={!signer.signatureMeaning ? true : undefined}
-              aria-label={`Signer ${order} signature meaning`}
+              aria-label={tr("Signer {order} signature meaning", {
+                order: order,
+              })}
               className="field-input"
               disabled={disabled}
               onChange={(event: ChangeEvent<HTMLSelectElement>) =>
@@ -624,7 +641,7 @@ function SignerCard({
               }
               value={signer.signatureMeaning ?? ""}
             >
-              <option value="">Choose a meaning</option>
+              <option value="">{tr("Choose a meaning")}</option>
               {signatureMeanings.map((meaning) => (
                 <option key={meaning} value={meaning}>
                   {SIGNATURE_MEANING_DETAILS[meaning].label}
@@ -640,26 +657,35 @@ function SignerCard({
         ) : null}
 
         <fieldset className="grid gap-3 rounded-2xl bg-white p-4 text-sm text-(--fg) sm:p-5">
-          <legend className="sr-only">Extra check before signing</legend>
+          <legend className="sr-only">
+            {tr("Extra check before signing")}
+          </legend>
           <p className="font-bold text-(--fg)">
-            Extra check before signing{" "}
-            <span className="font-normal text-(--secondary)">(optional)</span>
+            {tr("Extra check before signing")}{" "}
+            <span className="font-normal text-(--secondary)">
+              {tr("(optional)")}
+            </span>
           </p>
           <p className="text-[0.8125rem] leading-5 text-(--secondary)">
-            By default anyone holding the emailed link can sign. Pick a check
-            when the signer&apos;s identity matters.
+            {tr(
+              "By default anyone holding the emailed link can sign. Pick a check when the signer's identity matters.",
+            )}
           </p>
           {checkChoice === "both" ? (
             <p className="text-[0.8125rem] leading-5 text-(--secondary)">
-              This signer has both an emailed code and an access code, so they
-              must pass both. Picking one option below removes the other.
+              {tr(
+                "This signer has both an emailed code and an access code, so they must pass both. Picking one option below removes the other.",
+              )}
             </p>
           ) : null}
           <div className="grid gap-2" role="radiogroup">
             {SIGNER_CHECK_CHOICES.map((choice) => (
               <label className="flex items-start gap-3" key={choice.value}>
                 <input
-                  aria-label={`Signer ${order} check: ${choice.label}`}
+                  aria-label={tr("Signer {order} check: {label}", {
+                    order: order,
+                    label: choice.label,
+                  })}
                   checked={checkChoice === choice.value}
                   className="mt-0.5 size-4.5 shrink-0 cursor-pointer accent-(--accent)"
                   disabled={disabled}
@@ -675,14 +701,16 @@ function SignerCard({
           {signer.wantsAccessCode ? (
             <label className="grid gap-2">
               <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-                Access code you will give them yourself, for example by phone
+                {tr(
+                  "Access code you will give them yourself, for example by phone",
+                )}
                 {keepsSavedCode
                   ? " (a code is set; type a new one to change it)"
                   : ""}
               </span>
               <input
                 aria-invalid={accessCodeError ? true : undefined}
-                aria-label={`Signer ${order} access code`}
+                aria-label={tr("Signer {order} access code", { order: order })}
                 autoComplete="off"
                 className="field-input"
                 disabled={disabled}
@@ -691,7 +719,7 @@ function SignerCard({
                   onChecksChange({ accessCode: event.target.value })
                 }
                 placeholder={
-                  keepsSavedCode ? "••••••" : "At least 4 characters"
+                  keepsSavedCode ? "••••••" : tr("At least 4 characters")
                 }
                 type="text"
                 value={signer.accessCode}
@@ -737,33 +765,39 @@ function CopyRecipientCard({
     <li className="well p-4 sm:p-5">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
-          <span className="pill pill-neutral">Copy {position}</span>
+          <span className="pill pill-neutral">
+            {tr("Copy")} {position}
+          </span>
           <button
-            aria-label={`Remove copy recipient ${position}`}
+            aria-label={tr("Remove copy recipient {position}", {
+              position: position,
+            })}
             className="btn-quiet btn-quiet-danger"
             disabled={disabled}
             onClick={onRemove}
             type="button"
           >
-            Remove
+            {tr("Remove")}
           </button>
         </div>
 
         <div className="grid gap-x-4 gap-y-1 md:grid-cols-2">
           <label className="grid auto-rows-min gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Name
+              {tr("Name")}
             </span>
             <input
               aria-invalid={nameError ? true : undefined}
-              aria-label={`Copy recipient ${position} name`}
+              aria-label={tr("Copy recipient {position} name", {
+                position: position,
+              })}
               className="field-input"
               disabled={disabled}
               onBlur={() => onBlur("name")}
               onChange={(event: ChangeEvent<HTMLInputElement>) =>
                 onChange("name", event.target.value)
               }
-              placeholder="Alex Jones"
+              placeholder={tr("Alex Jones")}
               type="text"
               value={recipient.name}
             />
@@ -780,11 +814,13 @@ function CopyRecipientCard({
 
           <label className="grid auto-rows-min gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Email
+              {tr("Email")}
             </span>
             <input
               aria-invalid={emailError ? true : undefined}
-              aria-label={`Copy recipient ${position} email`}
+              aria-label={tr("Copy recipient {position} email", {
+                position: position,
+              })}
               className="field-input"
               disabled={disabled}
               onBlur={() => onBlur("email")}
@@ -853,8 +889,11 @@ export function SignersShell({
     }
 
     return places.length === 1
-      ? `Signer ${places[0]}`
-      : `Signers ${places.slice(0, -1).join(", ")} and ${places[places.length - 1]}`;
+      ? tr("Signer {value}", { value: places[0] })
+      : tr("Signers {value} and {value2}", {
+          value: places.slice(0, -1).join(", "),
+          value2: places[places.length - 1],
+        });
   }
   const canAddCopyRecipient =
     copyRecipients.length < MAX_COPY_RECIPIENTS_PER_ENVELOPE;
@@ -1073,17 +1112,19 @@ export function SignersShell({
     return (
       <div className="space-y-5">
         <PageHeader
-          description="Step 2 of 4 - Add signers"
-          title="New envelope"
+          description={tr("Step 2 of 4 - Add signers")}
+          title={tr("New envelope")}
         />
         <StepIndicator current={2} steps={envelopeSteps} />
         <StatusPanel
           action={{
             href: `/envelopes/${envelopeId}/signers`,
-            label: "Retry",
+            label: tr("Retry"),
           }}
-          description="We couldn't load this draft's signer list. Try again and confirm the upload step completed successfully."
-          title="Couldn't load signer setup"
+          description={tr(
+            "We couldn't load this draft's signer list. Try again and confirm the upload step completed successfully.",
+          )}
+          title={tr("Couldn't load signer setup")}
           tone="error"
         />
       </div>
@@ -1093,8 +1134,8 @@ export function SignersShell({
   return (
     <div className="space-y-5">
       <PageHeader
-        description="Step 2 of 4 - Add signers"
-        title="New envelope"
+        description={tr("Step 2 of 4 - Add signers")}
+        title={tr("New envelope")}
       />
 
       <StepIndicator current={2} steps={envelopeSteps} />
@@ -1107,13 +1148,15 @@ export function SignersShell({
         <div className="space-y-5">
           <div className="space-y-1">
             <h2 className="text-lg font-extrabold text-(--fg)">
-              Signers will receive the document in this order.
+              {tr("Signers will receive the document in this order.")}
             </h2>
             <p className="text-sm leading-6 text-(--secondary)">
-              Up to {maxSigners} signers per document.{" "}
+              {tr("Up to")} {maxSigners} {tr("signers per document.")}{" "}
               {part11Mode
-                ? "In Part 11 mode each signer signs after the one before."
-                : "Signers who sign at the same time are invited together, and the next signer is invited once they have all signed."}
+                ? tr("In Part 11 mode each signer signs after the one before.")
+                : tr(
+                    "Signers who sign at the same time are invited together, and the next signer is invited once they have all signed.",
+                  )}
             </p>
           </div>
 
@@ -1187,11 +1230,11 @@ export function SignersShell({
               onClick={handleAddSigner}
               type="button"
             >
-              + Add another signer
+              {tr("+ Add another signer")}
             </button>
             {!canAddSigner ? (
               <p className="text-[0.8125rem] font-semibold text-(--tertiary)">
-                Maximum reached
+                {tr("Maximum reached")}
               </p>
             ) : null}
           </div>
@@ -1199,14 +1242,15 @@ export function SignersShell({
           <div className="space-y-3 pt-3">
             <div className="space-y-1">
               <h2 className="text-lg font-extrabold text-(--fg)">
-                Send a copy to{" "}
+                {tr("Send a copy to")}{" "}
                 <span className="text-sm font-normal text-(--secondary)">
-                  (optional)
+                  {tr("(optional)")}
                 </span>
               </h2>
               <p className="text-sm leading-6 text-(--secondary)">
-                These people do not sign. They receive the finished document and
-                its certificate once everyone has signed.
+                {tr(
+                  "These people do not sign. They receive the finished document and its certificate once everyone has signed.",
+                )}
               </p>
             </div>
 
@@ -1256,11 +1300,11 @@ export function SignersShell({
                 onClick={handleAddCopyRecipient}
                 type="button"
               >
-                + Add a copy recipient
+                {tr("+ Add a copy recipient")}
               </button>
               {!canAddCopyRecipient ? (
                 <p className="text-[0.8125rem] font-semibold text-(--tertiary)">
-                  Maximum reached
+                  {tr("Maximum reached")}
                 </p>
               ) : null}
             </div>
@@ -1271,14 +1315,14 @@ export function SignersShell({
                 so Back goes to this draft's own page, where it can be
                 continued or deleted, not to a blank upload form. */}
             <ShellButton href={`/envelopes/${envelopeId}`} variant="secondary">
-              ← Back
+              {tr("← Back")}
             </ShellButton>
             <ShellButton
               disabled={!canContinue}
               loading={isSubmitting}
               onClick={handleContinue}
             >
-              Next →
+              {tr("Next →")}
             </ShellButton>
           </div>
         </div>

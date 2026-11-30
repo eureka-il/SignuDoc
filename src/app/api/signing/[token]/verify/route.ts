@@ -23,6 +23,7 @@ import {
 } from "@/lib/signing";
 import { verifiedMethodsForRequest } from "@/lib/signing-route";
 import { resolveAppUrl } from "@/lib/utils/env";
+import { tr } from "@/lib/i18n";
 
 type VerifyRouteContext = {
   params: Promise<{
@@ -39,7 +40,7 @@ export async function POST(request: Request, context: VerifyRouteContext) {
     category: "signing_verify",
     key: buildRateLimitKey(["signing-verify", token]),
     limit: 10,
-    message: "Too many tries. Wait a few minutes and try again.",
+    message: tr("Too many tries. Wait a few minutes and try again."),
     request,
     windowMs: 15 * 60 * 1000,
   });
@@ -80,7 +81,7 @@ export async function POST(request: Request, context: VerifyRouteContext) {
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
-        { error: "Enter the code." },
+        { error: tr("Enter the code.") },
         { headers: NO_STORE, status: 400 },
       );
     }
@@ -107,7 +108,7 @@ export async function POST(request: Request, context: VerifyRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "The code could not be checked right now." },
+      { error: tr("The code could not be checked right now.") },
       { headers: NO_STORE, status: 500 },
     );
   }

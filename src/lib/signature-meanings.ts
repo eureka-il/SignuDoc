@@ -1,4 +1,5 @@
 import { signatureMeanings, type SignatureMeaning } from "./types/domain.ts";
+import { tr } from "./i18n/index.ts";
 
 // What a Part 11 signature means (21 CFR 11.50(a)(3)), in words for the
 // signer, the signed document and the certificate. No database or server
@@ -55,5 +56,9 @@ export function buildSignatureManifestation(signer: {
     .replace(/\.\d{3}Z$/, " UTC")
     .replace("T", " ");
 
-  return `Signed by ${signer.name} | ${signedAt} | Meaning: ${SIGNATURE_MEANING_DETAILS[signer.signatureMeaning].label}`;
+  return tr("Signed by {name} | {signedAt} | Meaning: {label}", {
+    name: signer.name,
+    signedAt: signedAt,
+    label: SIGNATURE_MEANING_DETAILS[signer.signatureMeaning].label,
+  });
 }

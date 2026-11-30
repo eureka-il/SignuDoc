@@ -3,6 +3,7 @@ import { handleUploadPresigned } from "@vercel/blob/client";
 
 import { MAX_UPLOAD_SIZE_BYTES } from "../types/domain.ts";
 import { isPendingUploadKey } from "./storage-keys.ts";
+import { tr } from "../i18n/index.ts";
 
 // Direct uploads: the browser sends a PDF straight to Vercel Blob instead of
 // through the app, because a request to a Vercel Function is capped at
@@ -59,7 +60,7 @@ function parseGenerateUrlEvent(body: unknown): GenerateUrlEvent {
     body === null ||
     (body as { type?: unknown }).type !== GENERATE_URL_EVENT
   ) {
-    throw new DirectUploadRequestError("Invalid upload request.");
+    throw new DirectUploadRequestError(tr("Invalid upload request."));
   }
 
   const payload = (body as { payload?: unknown }).payload;
@@ -69,7 +70,7 @@ function parseGenerateUrlEvent(body: unknown): GenerateUrlEvent {
     payload === null ||
     typeof (payload as { pathname?: unknown }).pathname !== "string"
   ) {
-    throw new DirectUploadRequestError("Invalid upload request.");
+    throw new DirectUploadRequestError(tr("Invalid upload request."));
   }
 
   return {
@@ -100,12 +101,12 @@ export async function authorizeDirectUpload({
     getSignedToken: async (pathname, _clientPayload, multipart) => {
       if (multipart) {
         throw new DirectUploadRequestError(
-          "Multipart uploads are not supported.",
+          tr("Multipart uploads are not supported."),
         );
       }
 
       if (!isPendingUploadKey(pathname, userId)) {
-        throw new DirectUploadRequestError("Invalid upload destination.");
+        throw new DirectUploadRequestError(tr("Invalid upload destination."));
       }
 
       const token = await issueToken({

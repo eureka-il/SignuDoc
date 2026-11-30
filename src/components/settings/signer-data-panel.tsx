@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { FieldShell, ShellButton } from "@/components/shared/form-shell";
+import { tr } from "@/lib/i18n";
 
 // Answers a signer who asks what is stored about them, or for it to be
 // erased. Administrators only.
@@ -41,7 +42,7 @@ export function SignerDataPanel() {
 
       if (!response.ok || !payload) {
         setMessage({
-          text: payload?.error ?? "That request could not be completed.",
+          text: payload?.error ?? tr("That request could not be completed."),
           tone: "error",
         });
         return;
@@ -58,13 +59,22 @@ export function SignerDataPanel() {
         : "";
 
       setMessage({
-        text: `Deleted ${String(payload.deletedEnvelopes)} finished envelope(s) and removed the signer from ${String(payload.removedFromDrafts)} draft(s).${webhookDeliveries}${skipped}${kept}`,
+        text: tr(
+          "Deleted {deletedEnvelopes} finished envelope(s) and removed the signer from {removedFromDrafts} draft(s).{webhookDeliveries}{skipped}{kept}",
+          {
+            deletedEnvelopes: String(payload.deletedEnvelopes),
+            removedFromDrafts: String(payload.removedFromDrafts),
+            webhookDeliveries: webhookDeliveries,
+            skipped: skipped,
+            kept: kept,
+          },
+        ),
         tone: "success",
       });
       setConfirmation("");
     } catch {
       setMessage({
-        text: "That request could not be completed.",
+        text: tr("That request could not be completed."),
         tone: "error",
       });
     } finally {
@@ -76,19 +86,17 @@ export function SignerDataPanel() {
     <div className="space-y-5 border-t border-(--border) pt-8">
       <div className="space-y-2">
         <h3 className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-          Signer data requests
+          {tr("Signer data requests")}
         </h3>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          When a signer asks what you hold about them, download it here. When
-          they ask for it to be erased, you can delete every finished envelope
-          they signed, with its files, audit trail and stored webhook
-          deliveries. Signed records are often ones you must keep, so erase only
-          when no law or open dispute requires them.
+          {tr(
+            "When a signer asks what you hold about them, download it here. When they ask for it to be erased, you can delete every finished envelope they signed, with its files, audit trail and stored webhook deliveries. Signed records are often ones you must keep, so erase only when no law or open dispute requires them.",
+          )}
         </p>
       </div>
       <div className="grid max-w-xl gap-4">
         <FieldShell
-          label="Signer's email"
+          label={tr("Signer's email")}
           name="signer-data-email"
           onChange={(event) => setEmail(event.target.value)}
           placeholder="jane@company.com"
@@ -104,11 +112,11 @@ export function SignerDataPanel() {
           download
           href={exportHref}
         >
-          Download their data (JSON)
+          {tr("Download their data (JSON)")}
         </a>
         <FieldShell
           helper="Type the email again to confirm erasure. This cannot be undone."
-          label="Confirm erasure"
+          label={tr("Confirm erasure")}
           name="signer-data-confirm"
           onChange={(event) => setConfirmation(event.target.value)}
           readOnly={false}
@@ -124,7 +132,7 @@ export function SignerDataPanel() {
           onClick={erase}
           variant="secondary"
         >
-          Erase this signer&apos;s records
+          {tr("Erase this signer's records")}
         </ShellButton>
         {message ? (
           <p

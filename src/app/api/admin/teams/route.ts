@@ -5,6 +5,7 @@ import { logRouteError } from "@/lib/security/logging";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
 import { handleTeamChange, respondWithTeams } from "@/lib/team-routes";
 import { createTeam } from "@/lib/teams";
+import { tr } from "@/lib/i18n";
 
 // The install's teams, for Settings. Administrators only.
 
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "The teams could not be loaded." },
+      { error: tr("The teams could not be loaded.") },
       { status: 500 },
     );
   }

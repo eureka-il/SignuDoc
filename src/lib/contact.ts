@@ -4,6 +4,7 @@ import { createEmailService } from "./services/email.ts";
 import { ServiceConfigurationError } from "./services/service-config.ts";
 import { type EnvSource } from "./utils/env.ts";
 import { escapeHtml } from "./utils/html.ts";
+import { tr } from "./i18n/index.ts";
 
 type ContactFieldName = "email" | "message" | "name";
 
@@ -69,23 +70,23 @@ function buildContactValidationError(input: unknown): ContactFormInput {
     const field = issue.path[0];
 
     if (field === "name") {
-      fieldErrors.name = "Enter your name";
+      fieldErrors.name = tr("Enter your name");
     }
 
     if (field === "email") {
-      fieldErrors.email = "Enter a valid email address";
+      fieldErrors.email = tr("Enter a valid email address");
     }
 
     if (field === "message") {
       fieldErrors.message =
         issue.code === "too_big"
-          ? "Message must be 5000 characters or fewer"
-          : "Enter a message";
+          ? tr("Message must be 5000 characters or fewer")
+          : tr("Enter a message");
     }
   }
 
   throw new ContactSubmissionError(
-    "Please review the highlighted fields.",
+    tr("Please review the highlighted fields."),
     400,
     fieldErrors,
   );
@@ -124,9 +125,9 @@ export async function submitPublicContactMessage(
       textBody: [
         "A new public contact request was submitted through SignuDoc.",
         "",
-        `Name: ${parsedInput.name}`,
-        `Email: ${parsedInput.email}`,
-        `Submitted at: ${submittedAt}`,
+        tr("Name: {name}", { name: parsedInput.name }),
+        tr("Email: {email}", { email: parsedInput.email }),
+        tr("Submitted at: {submittedAt}", { submittedAt: submittedAt }),
         "",
         "Message:",
         parsedInput.message,
@@ -141,7 +142,7 @@ export async function submitPublicContactMessage(
   } catch (error) {
     if (isEmailServiceConfigurationError(error)) {
       throw new ContactSubmissionError(
-        "Contact form is temporarily unavailable.",
+        tr("Contact form is temporarily unavailable."),
         503,
       );
     }

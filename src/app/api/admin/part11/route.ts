@@ -13,6 +13,7 @@ import {
   getRequestUserAgent,
 } from "@/lib/security/request";
 import { getSettings } from "@/lib/settings";
+import { tr } from "@/lib/i18n";
 
 const noStore = { "cache-control": "private, no-store" };
 
@@ -44,14 +45,14 @@ export async function PUT(request: Request) {
 
   if (typeof body?.enabled !== "boolean") {
     return NextResponse.json(
-      { error: "Say whether Part 11 mode should be on." },
+      { error: tr("Say whether Part 11 mode should be on.") },
       { headers: noStore, status: 400 },
     );
   }
 
   if ((await getSettings()).hosted) {
     return NextResponse.json(
-      { error: "Part 11 mode is for self-hosted installs." },
+      { error: tr("Part 11 mode is for self-hosted installs.") },
       { headers: noStore, status: 400 },
     );
   }
@@ -88,7 +89,7 @@ export async function PUT(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "That change could not be saved." },
+      { error: tr("That change could not be saved.") },
       { headers: noStore, status: 500 },
     );
   }

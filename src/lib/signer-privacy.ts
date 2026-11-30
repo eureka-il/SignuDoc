@@ -1,3 +1,4 @@
+import { tr } from "./i18n/index.ts";
 import { buildPublicSupportLink, type PublicSupportLink } from "./legal.ts";
 import {
   hasBlobCredentials,
@@ -11,12 +12,25 @@ import { isHostedMode, readEnv, type EnvSource } from "./utils/env.ts";
 // the organization has not linked its own privacy policy. The processor copy
 // follows the instance's actual hosting and file storage instead of assuming
 // every install runs on Vercel and Vercel Blob.
+//
+// LEGAL REVIEW NEEDED: the Hebrew wording (i18n/he-legal.ts) is a translation
+// that no lawyer has approved. The notice is written around the GDPR; an
+// Israeli install should have an Israeli lawyer adapt it to the Privacy
+// Protection Law, 5741-1981, or link its own policy under Settings.
 
-const DEFAULT_ORGANIZATION_SUBJECT = "The organization that runs this site";
-const DEFAULT_ORGANIZATION_OBJECT = "the organization that runs this site";
+function defaultOrganizationSubject(): string {
+  return tr("The organization that runs this site");
+}
 
-const EEA_TRANSFER_CLAUSE =
-  "where information leaves the European Economic Area, it is protected by the EU-US Data Privacy Framework or by standard contractual clauses.";
+function defaultOrganizationObject(): string {
+  return tr("the organization that runs this site");
+}
+
+function eeaTransferClause(): string {
+  return tr(
+    "where information leaves the European Economic Area, it is protected by the EU-US Data Privacy Framework or by standard contractual clauses.",
+  );
+}
 
 export type SignerPrivacyHosting = "self-hosted" | "vercel";
 
@@ -83,29 +97,54 @@ export function buildSignerPrivacyProcessorsText(
   deployment: SignerPrivacyDeployment,
 ): string {
   const namedOrganization = organizationName?.trim() || null;
-  const organizationObject = namedOrganization ?? DEFAULT_ORGANIZATION_OBJECT;
-  const intro =
-    "The other parties to the document see your name, email and signature.";
+  const organizationObject = namedOrganization ?? defaultOrganizationObject();
+  const intro = tr(
+    "The other parties to the document see your name, email and signature.",
+  );
+  const transfer = eeaTransferClause();
 
   if (deployment.hosting === "vercel") {
-    const storagePhrase =
+    const storage =
       deployment.storage === "blob"
-        ? "file storage (Vercel Blob)"
-        : "the site's configured file storage";
+        ? tr("file storage (Vercel Blob)")
+        : tr("the site's configured file storage");
 
-    return `${intro} The services that run this site process it for ${organizationObject}: the hosting provider (Vercel), the database provider (such as Neon), ${storagePhrase} and the email provider (Resend). Some are based in the United States; ${EEA_TRANSFER_CLAUSE}`;
+    return tr(
+      "{intro} The services that run this site process it for {organization}: the hosting provider (Vercel), the database provider (such as Neon), {storage} and the email provider (Resend). Some are based in the United States; {transfer}",
+      {
+        intro,
+        organization: organizationObject,
+        storage,
+        transfer,
+      },
+    );
   }
 
-  const hostClause = namedOrganization
-    ? `${namedOrganization} hosts this site`
-    : `${DEFAULT_ORGANIZATION_SUBJECT} hosts it`;
-  const processorTarget = namedOrganization ?? "it";
+  const host = namedOrganization
+    ? tr("{name} hosts this site", { name: namedOrganization })
+    : tr("{subject} hosts it", { subject: defaultOrganizationSubject() });
+  const target = namedOrganization
+    ? tr("for {name}", { name: namedOrganization })
+    : tr("for it");
 
   if (deployment.storage === "blob") {
-    return `${intro} ${hostClause} alongside its database. Any hosting or database provider it uses, file storage (Vercel Blob) and the email provider (Resend) process your information for ${processorTarget}. Some are based in the United States; ${EEA_TRANSFER_CLAUSE}`;
+    return tr(
+      "{intro} {host} alongside its database. Any hosting or database provider it uses, file storage (Vercel Blob) and the email provider (Resend) process your information {target}. Some are based in the United States; {transfer}",
+      { host, intro, target, transfer },
+    );
   }
 
-  return `${intro} ${hostClause} and stores documents on its own storage alongside its database. Any hosting or database provider it uses, and the email provider (Resend) when emails are sent, process your information for ${processorTarget}. Where any of those services are based in the United States and ${EEA_TRANSFER_CLAUSE.slice("where ".length)}`;
+  return tr(
+    "{intro} {host} and stores documents on its own storage alongside its database. Any hosting or database provider it uses, and the email provider (Resend) when emails are sent, process your information {target}. {transfer}",
+    {
+      host,
+      intro,
+      target,
+      transfer: tr(
+        "Where any of those services are based in the United States and information leaves the European Economic Area, it is protected by the EU-US Data Privacy Framework or by standard contractual clauses.",
+      ),
+    },
+  );
 }
 
 /** Builds the text and links for the built-in signer privacy notice. */
@@ -117,22 +156,33 @@ export function buildSignerPrivacyNotice(
   env: EnvSource = process.env,
 ): SignerPrivacyNotice {
   const namedOrganization = settings.organizationName?.trim() || null;
-  const organizationSubject = namedOrganization ?? DEFAULT_ORGANIZATION_SUBJECT;
-  const organizationObject = namedOrganization ?? DEFAULT_ORGANIZATION_OBJECT;
+  const organizationSubject = namedOrganization ?? defaultOrganizationSubject();
+  const organizationObject = namedOrganization ?? defaultOrganizationObject();
   const deployment = resolveSignerPrivacyDeployment(env);
   const retention = settings.retentionDays
-    ? `Finished documents and their audit trails are deleted ${String(settings.retentionDays)} days after they are finished.`
-    : "Finished documents and their audit trails are kept until the organization deletes them, because they are evidence of an agreement and many must be kept for years by law.";
+    ? tr(
+        "Finished documents and their audit trails are deleted {days} days after they are finished.",
+        { days: String(settings.retentionDays) },
+      )
+    : tr(
+        "Finished documents and their audit trails are kept until the organization deletes them, because they are evidence of an agreement and many must be kept for years by law.",
+      );
 
   return {
     contact: buildPublicSupportLink(settings.supportAddress),
     deployment,
-    description: `${organizationSubject} uses this site to send documents for electronic signature. This notice says what is collected about you when you sign, why, and what you can do about it.`,
+    description: tr(
+      "{subject} uses this site to send documents for electronic signature. This notice says what is collected about you when you sign, why, and what you can do about it.",
+      { subject: organizationSubject },
+    ),
     organizationObject,
     organizationSubject,
     processors: buildSignerPrivacyProcessorsText(namedOrganization, deployment),
     retention,
-    rights: `You can ask ${organizationObject} for a copy of your information, to correct it, to restrict or object to its use, or to erase it. A signed record may be kept despite a request to erase it while it is needed as evidence or by law (GDPR Article 17(3)). You can also complain to the data protection authority where you live or work.`,
+    rights: tr(
+      "You can ask {organization} for a copy of your information, to correct it, to restrict or object to its use, or to erase it. A signed record may be kept despite a request to erase it while it is needed as evidence or by law (GDPR Article 17(3)). You can also complain to the data protection authority where you live or work.",
+      { organization: organizationObject },
+    ),
   };
 }
 

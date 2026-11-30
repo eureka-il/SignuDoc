@@ -21,6 +21,7 @@ import {
 } from "@/lib/security/request";
 import { recordSystemAuditEvent } from "@/lib/services/system-audit";
 import { readStoredSettings, resolveSettings } from "@/lib/settings";
+import { tr } from "@/lib/i18n";
 
 // The Organization tab in Settings. Administrators only.
 
@@ -112,7 +113,7 @@ export async function PUT(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "The settings could not be saved." },
+      { error: tr("The settings could not be saved.") },
       { status: 500 },
     );
   }

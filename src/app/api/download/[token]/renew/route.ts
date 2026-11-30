@@ -9,6 +9,7 @@ import {
   buildRateLimitKey,
 } from "@/lib/security/route-controls";
 import { getClientIpAddress } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type RenewRouteContext = {
   params: Promise<{
@@ -54,7 +55,7 @@ export async function POST(request: Request, context: RenewRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "New links could not be sent right now." },
+      { error: tr("New links could not be sent right now.") },
       { headers: NO_STORE, status: 500 },
     );
   }

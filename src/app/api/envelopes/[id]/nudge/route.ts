@@ -16,6 +16,7 @@ import {
   getRequestPathname,
   getRequestUserAgent,
 } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeNudgeRouteContext = {
   params: Promise<{
@@ -100,7 +101,7 @@ export async function POST(
     });
 
     return NextResponse.json(
-      { error: "Unable to send a reminder." },
+      { error: tr("Unable to send a reminder.") },
       {
         headers: {
           "cache-control": "private, no-store",

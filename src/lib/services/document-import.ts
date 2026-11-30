@@ -11,19 +11,25 @@ import {
 import type { EnvelopePageRecord } from "../schemas/envelope.ts";
 import { MAX_PDF_PAGES, MAX_UPLOAD_SIZE_BYTES } from "../types/domain.ts";
 import { getDisplayedPageGeometry } from "./pdf-page-geometry.ts";
+import { tr } from "../i18n/index.ts";
 
 const PDF_MAGIC_HEADER = "%PDF-";
 
 const PDF_IMPORT_ERROR_MESSAGES = {
-  encrypted_pdf:
+  encrypted_pdf: tr(
     "This PDF is password-protected or encrypted. Please upload an unlocked PDF.",
-  invalid_type: "Only PDF files are supported. Please upload a valid PDF.",
-  too_large: "This file exceeds the 20 MB limit.",
-  too_many_pages: `This PDF has more than ${String(MAX_PDF_PAGES)} pages. Split it into smaller documents.`,
-  unreadable_pdf: "We couldn't read this PDF. Please upload a valid file.",
-  unsupported_variant:
+  ),
+  invalid_type: tr("Only PDF files are supported. Please upload a valid PDF."),
+  too_large: tr("This file exceeds the 20 MB limit."),
+  too_many_pages: tr(
+    "This PDF has more than {MAX_PDF_PAGES} pages. Split it into smaller documents.",
+    { MAX_PDF_PAGES: String(MAX_PDF_PAGES) },
+  ),
+  unreadable_pdf: tr("We couldn't read this PDF. Please upload a valid file."),
+  unsupported_variant: tr(
     "This PDF uses an unsupported format. Please export it as a standard PDF.",
-  upload_failed: "Upload failed. Please try again.",
+  ),
+  upload_failed: tr("Upload failed. Please try again."),
 } as const;
 
 export const pdfImportFailureCodes = [

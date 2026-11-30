@@ -37,6 +37,7 @@ import {
   type SigningRequestMeta,
 } from "./signing.ts";
 import { readEnv, resolveAppUrl, type EnvSource } from "./utils/env.ts";
+import { tr } from "./i18n/index.ts";
 
 // Signing with a certificate in the signer's own name (eIDAS AdES or QES).
 //
@@ -122,7 +123,9 @@ function returnUrlFor(env: EnvSource): string {
 
   if (!appUrl) {
     throw new SigningMutationError(
-      "Signing with a provider needs the install's public address (APP_URL).",
+      tr(
+        "Signing with a provider needs the install's public address (APP_URL).",
+      ),
       503,
     );
   }
@@ -132,7 +135,10 @@ function returnUrlFor(env: EnvSource): string {
 
 function signatureFieldName(name: string, index: number): string {
   // Dots separate the parts of a field's name in a PDF form.
-  return `Signature ${String(index + 1)} - ${name.replace(/\./g, " ").slice(0, 80)}`;
+  return tr("Signature {value} - {value2}", {
+    value: String(index + 1),
+    value2: name.replace(/\./g, " ").slice(0, 80),
+  });
 }
 
 /**
@@ -169,7 +175,9 @@ export async function startProviderSigning(
 
   if (!provider) {
     throw new SigningMutationError(
-      "The signing provider this document was sent with is not set up any more. Ask the sender to send it again.",
+      tr(
+        "The signing provider this document was sent with is not set up any more. Ask the sender to send it again.",
+      ),
       503,
     );
   }
@@ -182,7 +190,9 @@ export async function startProviderSigning(
 
     if (sha256Hex(base) !== context.envelope.revisionSha256) {
       throw new SigningMutationError(
-        "The signed document stored for this envelope has changed. Ask the sender for help.",
+        tr(
+          "The signed document stored for this envelope has changed. Ask the sender for help.",
+        ),
         500,
       );
     }
@@ -193,7 +203,9 @@ export async function startProviderSigning(
 
     if (sha256Hex(source) !== context.envelope.sourcePdfHash) {
       throw new SigningMutationError(
-        "The stored document no longer matches the one that was sent for signing.",
+        tr(
+          "The stored document no longer matches the one that was sent for signing.",
+        ),
         500,
       );
     }
@@ -211,8 +223,8 @@ export async function startProviderSigning(
       name: signer.name,
       reason:
         level === "qualified"
-          ? "Qualified electronic signature"
-          : "Advanced electronic signature",
+          ? tr("Qualified electronic signature")
+          : tr("Advanced electronic signature"),
       signingTime: new Date(submittedAt * 1000),
     },
   });
@@ -306,7 +318,7 @@ class SignerNameError extends SignerSignatureError {
 
 function alreadyClaimed(token: string): ProviderSigningError {
   return new ProviderSigningError(
-    "This signing session is already being completed.",
+    tr("This signing session is already being completed."),
     "expired",
     token,
   );
@@ -424,7 +436,7 @@ export async function resumeProviderSigning(
 
   if (!session) {
     throw new ProviderSigningError(
-      "This signing session is not known here.",
+      tr("This signing session is not known here."),
       "expired",
       null,
     );
@@ -441,7 +453,7 @@ export async function resumeProviderSigning(
 
   if (!secret) {
     throw new ProviderSigningError(
-      "This signing session is not known here.",
+      tr("This signing session is not known here."),
       "expired",
       null,
     );
@@ -460,7 +472,7 @@ export async function resumeProviderSigning(
   ) {
     await failSession(session, database, storageService, "pending");
     throw new ProviderSigningError(
-      "This signing session has ended.",
+      tr("This signing session has ended."),
       "expired",
       secret.token,
     );
@@ -510,7 +522,7 @@ export async function resumeProviderSigning(
   if (!provider) {
     await failSession(session, database, storageService, "signing");
     throw new ProviderSigningError(
-      "The signing provider is not set up any more.",
+      tr("The signing provider is not set up any more."),
       "failed",
       secret.token,
     );
@@ -531,7 +543,9 @@ export async function resumeProviderSigning(
     await failSession(session, database, storageService, "signing");
     console.error(`[signing] ${provider.name} did not sign:`, error);
     throw new ProviderSigningError(
-      error instanceof SigningProviderError ? error.message : "Signing failed.",
+      error instanceof SigningProviderError
+        ? error.message
+        : tr("Signing failed."),
       query.get("error") || /cancel/i.test(String(error))
         ? "cancelled"
         : "failed",
@@ -563,7 +577,10 @@ export async function resumeProviderSigning(
     // passed to someone else does not let them sign in their name.
     if (!certificateMatchesName(checked.certificate, session.signerName)) {
       throw new SignerNameError(
-        `The certificate is in the name of ${checked.subject}, not ${session.signerName}, who this document was sent to.`,
+        tr(
+          "The certificate is in the name of {subject}, not {signerName}, who this document was sent to.",
+          { subject: checked.subject, signerName: session.signerName },
+        ),
       );
     }
     const timestampUrl = readEnv(env, "SEAL_TIMESTAMP_URL");
@@ -588,7 +605,7 @@ export async function resumeProviderSigning(
 
     if (!signedContentDigest(prepared).equals(contentDigest)) {
       throw new SignerSignatureError(
-        "The prepared document changed while the signer was away.",
+        tr("The prepared document changed while the signer was away."),
       );
     }
 
@@ -650,7 +667,7 @@ export async function resumeProviderSigning(
     }
 
     throw new ProviderSigningError(
-      error instanceof Error ? error.message : "Signing failed.",
+      error instanceof Error ? error.message : tr("Signing failed."),
       "failed",
       secret.token,
       { cause: error },

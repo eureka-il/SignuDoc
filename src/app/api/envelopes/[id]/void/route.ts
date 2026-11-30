@@ -13,6 +13,7 @@ import {
   getRequestPathname,
   getRequestUserAgent,
 } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeVoidRouteContext = {
   params: Promise<{
@@ -98,7 +99,7 @@ export async function POST(
     });
 
     return NextResponse.json(
-      { error: "Unable to void this envelope." },
+      { error: tr("Unable to void this envelope.") },
       {
         headers: {
           "cache-control": "private, no-store",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { PublicDocumentShell } from "@/components/layout/public-document-shell";
+import { tr } from "@/lib/i18n";
 import { buildBranding } from "@/lib/branding";
 import {
   EU_LIMITS,
@@ -13,9 +14,10 @@ import {
 import { getBranding, resolveSettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
-  description:
+  description: tr(
     "Which documents can be signed here, and what kind of electronic signature this is.",
-  title: "Electronic signatures: what this is for",
+  ),
+  title: tr("Electronic signatures: what this is for"),
 };
 
 function List({ items }: { items: string[] }) {
@@ -45,9 +47,12 @@ export default async function ElectronicSignaturesPage() {
 
   return (
     <PublicDocumentShell
-      description={`${productName} uses Signudoc to collect electronic signatures. This page says which documents that is meant for, and which it is not.`}
+      description={tr(
+        "{product} uses Signudoc to collect electronic signatures. This page says which documents that is meant for, and which it is not.",
+        { product: productName },
+      )}
       lastUpdated={PERMITTED_USE_VERSION}
-      title="What this is for"
+      title={tr("What this is for")}
     >
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
@@ -65,35 +70,37 @@ export default async function ElectronicSignaturesPage() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
-          Do not send these documents (United States)
+          {tr("Do not send these documents (United States)")}
         </h2>
         <p>
-          The federal ESIGN Act (15 U.S.C. 7003) and the Uniform Electronic
-          Transactions Act adopted by the states leave these out, so an
-          electronic signature may not make them valid:
+          {tr(
+            "The federal ESIGN Act (15 U.S.C. 7003) and the Uniform Electronic Transactions Act adopted by the states leave these out, so an electronic signature may not make them valid:",
+          )}
         </p>
         <List items={US_EXCLUDED_DOCUMENTS} />
       </section>
 
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
-          Take care with these (European Union)
+          {tr("Take care with these (European Union)")}
         </h2>
         <p>
-          eIDAS lets member states decide which documents need a stronger form.
-          Commonly these do:
+          {tr(
+            "eIDAS lets member states decide which documents need a stronger form. Commonly these do:",
+          )}
         </p>
         <List items={EU_LIMITS} />
       </section>
 
       <section className="space-y-3">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
-          Who decides
+          {tr("Who decides")}
         </h2>
         <p>
-          {productName} runs this site and decides what it may be used for.
-          Before each send, the sender confirms the document is not one of the
-          kinds listed here. This page is general information, not legal advice.
+          {tr(
+            "{product} runs this site and decides what it may be used for. Before each send, the sender confirms the document is not one of the kinds listed here. This page is general information, not legal advice.",
+            { product: productName },
+          )}
         </p>
       </section>
     </PublicDocumentShell>

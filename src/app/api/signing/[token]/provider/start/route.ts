@@ -18,6 +18,7 @@ import {
   buildRateLimitKey,
 } from "@/lib/security/route-controls";
 import { getClientIpAddress } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 // Preparing the signer's revision of the PDF and handing its hash to the
 // signing provider can take a while on a long document.
@@ -72,7 +73,9 @@ export async function POST(
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
-        { error: error.issues[0]?.message ?? "Invalid signing submission." },
+        {
+          error: error.issues[0]?.message ?? tr("Invalid signing submission."),
+        },
         { headers: NO_STORE, status: 400 },
       );
     }
@@ -103,7 +106,7 @@ export async function POST(
     });
 
     return NextResponse.json(
-      { error: "Unable to start signing." },
+      { error: tr("Unable to start signing.") },
       { headers: NO_STORE, status: 500 },
     );
   }

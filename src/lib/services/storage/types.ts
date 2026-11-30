@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/index.ts";
 export type StorageObjectRef = {
   bucketName: string;
   key: string;
@@ -25,7 +26,7 @@ export type StorageObjectHead = StorageObjectRef & {
 
 export class StorageObjectNotFoundError extends Error {
   constructor(key: string) {
-    super(`Storage object not found: ${key}`);
+    super(tr("Storage object not found: {key}", { key: key }));
     this.name = "StorageObjectNotFoundError";
   }
 }

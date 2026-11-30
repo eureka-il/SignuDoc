@@ -11,6 +11,7 @@ import {
   peekRateLimit,
 } from "./security/rate-limit.ts";
 import { recordSystemAuditEvent } from "./services/system-audit.ts";
+import { tr } from "./i18n/index.ts";
 
 // Sign-in security for the people who use the app (senders and
 // administrators, not signers, who open their envelopes from an emailed
@@ -31,8 +32,9 @@ import { recordSystemAuditEvent } from "./services/system-audit.ts";
 export const MAX_FAILED_SIGN_INS = 10;
 export const SIGN_IN_LOCKOUT_MS = 15 * 60 * 1000;
 
-export const SIGN_IN_LOCKED_MESSAGE =
-  "Too many wrong passwords for this email address. Try again in 15 minutes, or reset your password.";
+export const SIGN_IN_LOCKED_MESSAGE = tr(
+  "Too many wrong passwords for this email address. Try again in 15 minutes, or reset your password.",
+);
 
 export class SignInSecurityError extends Error {
   readonly statusCode: number;

@@ -1,3 +1,10 @@
+// LEGAL REVIEW NEEDED: the Hebrew wording of this disclosure (see
+// i18n/he-legal.ts) is a translation that no lawyer has approved. An Israeli
+// lawyer should approve it, against the Electronic Signature Law, 5761-2001
+// (חוק החתימה האלקטרונית, התשס"א-2001), before it is used for business
+// agreements. Until then, set NEXT_PUBLIC_APP_LOCALE=en to keep the English
+// words, which have their own version.
+
 // What a signer is told, and agrees to, before signing: the disclosure the
 // US laws on electronic signatures expect (ESIGN 101(c), UETA 5) and that
 // works as a plain statement of terms elsewhere. Its version is stored with
@@ -11,8 +18,24 @@
 import { createHash } from "node:crypto";
 
 import { tidyDisclosureText } from "./consent-disclosure-notice.ts";
+import { LOCALE, tr, trFor, type Locale } from "./i18n/index.ts";
 
-export const ELECTRONIC_RECORDS_DISCLOSURE_VERSION = "2026-11-13";
+// The Hebrew words have their own version, so a record never names words the
+// signer did not read: "2026-11-13" is always the English text, and the
+// Hebrew text, which needs a lawyer's approval before business use, is
+// "2026-11-30-he". Change a version whenever its words change.
+const ENGLISH_DISCLOSURE_VERSION = "2026-11-13";
+const HEBREW_DISCLOSURE_VERSION = "2026-11-30-he";
+
+/** The version of the built-in words in the given language. */
+export function builtInDisclosureVersion(locale: Locale = LOCALE): string {
+  return locale === "he"
+    ? HEBREW_DISCLOSURE_VERSION
+    : ENGLISH_DISCLOSURE_VERSION;
+}
+
+/** The version of the built-in words in this install's language. */
+export const ELECTRONIC_RECORDS_DISCLOSURE_VERSION = builtInDisclosureVersion();
 
 /** The longest custom disclosure, in characters. */
 export const DISCLOSURE_MAX_LENGTH = 6000;
@@ -28,9 +51,12 @@ export type DisclosureParty = {
 /** A section with no heading is shown as a plain paragraph. */
 export type DisclosureSection = { heading: string; text: string };
 
-function contactFor(party: DisclosureParty): string {
+function contactFor(party: DisclosureParty, locale: Locale = LOCALE): string {
   return party.contactAddress
-    ? `${party.senderName} at ${party.contactAddress}`
+    ? trFor(locale, "{sender} at {address}", {
+        address: party.contactAddress,
+        sender: party.senderName,
+      })
     : party.senderName;
 }
 
@@ -38,35 +64,53 @@ function contactFor(party: DisclosureParty): string {
 function standardSections(
   sender: string,
   contact: string,
+  locale: Locale = LOCALE,
 ): DisclosureSection[] {
+  const t = (english: string, params?: Record<string, string>) =>
+    trFor(locale, english, params);
+
   return [
     {
-      heading: "Using electronic records and signatures",
-      text: `${sender} asks you to receive this document and sign it electronically instead of on paper. If you agree, your electronic signature has the same effect as a handwritten one, and the documents you receive this way count as delivered to you in writing.`,
+      heading: t("Using electronic records and signatures"),
+      text: t(
+        "{sender} asks you to receive this document and sign it electronically instead of on paper. If you agree, your electronic signature has the same effect as a handwritten one, and the documents you receive this way count as delivered to you in writing.",
+        { sender },
+      ),
     },
     {
-      heading: "You can choose paper instead",
-      text: `You do not have to agree. To sign on paper instead, or to ask for a paper copy of any document after signing, contact ${contact}. A paper copy is free unless ${sender} tells you otherwise before you ask.`,
+      heading: t("You can choose paper instead"),
+      text: t(
+        "You do not have to agree. To sign on paper instead, or to ask for a paper copy of any document after signing, contact {contact}. A paper copy is free unless {sender} tells you otherwise before you ask.",
+        { contact, sender },
+      ),
     },
     {
-      heading: "Withdrawing your agreement",
-      text: `You can withdraw this agreement at any time before you sign by declining or by telling ${contact}. Withdrawing does not undo a signature you already gave.`,
+      heading: t("Withdrawing your agreement"),
+      text: t(
+        "You can withdraw this agreement at any time before you sign by declining or by telling {contact}. Withdrawing does not undo a signature you already gave.",
+        { contact },
+      ),
     },
     {
-      heading: "What you need",
-      text: "A current web browser and a device that can open and save PDF files. You will receive the signed document by email, so keep your email address up to date with the sender. Download and keep the signed copy: it is your record.",
+      heading: t("What you need"),
+      text: t(
+        "A current web browser and a device that can open and save PDF files. You will receive the signed document by email, so keep your email address up to date with the sender. Download and keep the signed copy: it is your record.",
+      ),
     },
     {
-      heading: "This agreement covers",
-      text: "This document and the notices about it that are sent to you through this site.",
+      heading: t("This agreement covers"),
+      text: t(
+        "This document and the notices about it that are sent to you through this site.",
+      ),
     },
   ];
 }
 
 export function buildElectronicRecordsDisclosure(
   party: DisclosureParty,
+  locale: Locale = LOCALE,
 ): DisclosureSection[] {
-  return standardSections(party.senderName, contactFor(party));
+  return standardSections(party.senderName, contactFor(party, locale), locale);
 }
 
 /**
@@ -74,14 +118,21 @@ export function buildElectronicRecordsDisclosure(
  * {contact} where the sender's name and the address to write to go. It is
  * what the Organization form offers as a starting point to change.
  */
-export function standardDisclosureTemplate(): string {
-  return standardSections("{sender}", "{contact}")
+export function standardDisclosureTemplate(locale: Locale = LOCALE): string {
+  return standardSections("{sender}", "{contact}", locale)
     .map((section) => `${HEADING_MARK}${section.heading}\n${section.text}`)
     .join("\n\n");
 }
 
-export const CONSENT_STATEMENT =
+const CONSENT_STATEMENT_EN =
   "I have read the disclosure above, I can open and save PDF files on this device, and I agree to use electronic records and signatures for this document.";
+
+/** What the signer ticks, in the given language. */
+export function consentStatement(locale: Locale = LOCALE): string {
+  return trFor(locale, CONSENT_STATEMENT_EN);
+}
+
+export const CONSENT_STATEMENT = consentStatement();
 
 /**
  * A custom disclosure as it is stored: line endings made the same and the
@@ -134,14 +185,18 @@ export function validateCustomDisclosure(
   }
 
   if (normalized.length > DISCLOSURE_MAX_LENGTH) {
-    return `Keep this to ${DISCLOSURE_MAX_LENGTH} characters or fewer.`;
+    return tr("Keep this to {max} characters or fewer.", {
+      max: DISCLOSURE_MAX_LENGTH,
+    });
   }
 
   for (const paragraph of splitParagraphs(normalized)) {
     const { body, heading } = splitHeading(paragraph);
 
     if (heading !== null && (heading.length === 0 || body.length === 0)) {
-      return 'Put some words under each heading. A heading is a line that starts with "## ".';
+      return tr(
+        'Put some words under each heading. A heading is a line that starts with "## ".',
+      );
     }
   }
 
@@ -238,7 +293,7 @@ export function getDisclosureVersion(
   const normalized = normalizeCustomDisclosure(customText);
 
   if (normalized === null) {
-    return ELECTRONIC_RECORDS_DISCLOSURE_VERSION;
+    return builtInDisclosureVersion();
   }
 
   const fingerprint = createHash("sha256")

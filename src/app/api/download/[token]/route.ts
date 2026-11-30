@@ -14,6 +14,7 @@ import {
 } from "@/lib/security/route-controls";
 import { getClientIpAddress } from "@/lib/security/request";
 import { resolveAppUrl } from "@/lib/utils/env";
+import { tr } from "@/lib/i18n";
 
 // Public download route for recipient email links only.
 // Sender downloads must go through the authenticated /api/envelopes/[id]/download route.
@@ -41,7 +42,7 @@ export async function GET(
   });
 
   if (rateLimitResponse) {
-    return new NextResponse("Too many requests. Please try again soon.", {
+    return new NextResponse(tr("Too many requests. Please try again soon."), {
       headers: {
         "cache-control": "private, no-store",
         "content-type": "text/plain; charset=utf-8",
@@ -86,7 +87,7 @@ export async function GET(
       path: request.url,
     });
 
-    return new NextResponse("Unable to start this download.", {
+    return new NextResponse(tr("Unable to start this download."), {
       headers: {
         "cache-control": "private, no-store",
         "content-type": "text/plain; charset=utf-8",

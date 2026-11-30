@@ -41,6 +41,7 @@ import {
   StorageObjectNotFoundError,
   type StorageService,
 } from "./services/storage.ts";
+import { tr } from "./i18n/index.ts";
 
 // A template is a document, the fields placed on it and its signing order,
 // kept so the same thing can be sent again. It names no one: each place in
@@ -51,8 +52,9 @@ import {
 /** A guard on storage, not a product limit anyone should run into. */
 export const MAX_TEMPLATES_PER_USER = 100;
 
-const UNUSABLE_TEMPLATE_MESSAGE =
-  "This template can no longer be used. Delete it, then save the document as a template again.";
+const UNUSABLE_TEMPLATE_MESSAGE = tr(
+  "This template can no longer be used. Delete it, then save the document as a template again.",
+);
 
 export class TemplateError extends Error {
   readonly statusCode: number;
@@ -82,7 +84,10 @@ async function assertRoomForTemplate(
 
   if ((existing?.total ?? 0) >= MAX_TEMPLATES_PER_USER) {
     throw new TemplateError(
-      `You have ${String(MAX_TEMPLATES_PER_USER)} templates, which is the most an account can keep. Delete one to save another.`,
+      tr(
+        "You have {MAX_TEMPLATES_PER_USER} templates, which is the most an account can keep. Delete one to save another.",
+        { MAX_TEMPLATES_PER_USER: String(MAX_TEMPLATES_PER_USER) },
+      ),
       409,
     );
   }
@@ -245,7 +250,7 @@ export function describeUnsendableTemplate(
   fields: unknown,
 ): string | null {
   if (roles.length === 0) {
-    return "Add signers and place fields before sending this envelope.";
+    return tr("Add signers and place fields before sending this envelope.");
   }
 
   const parsed = fieldPlacementListSchema.safeParse(fields);
@@ -255,7 +260,7 @@ export function describeUnsendableTemplate(
   }
 
   if (parsed.data.length === 0) {
-    return "Add signers and place fields before sending this envelope.";
+    return tr("Add signers and place fields before sending this envelope.");
   }
 
   const roleIds = new Set(roles.map((role) => role.id));
@@ -265,7 +270,9 @@ export function describeUnsendableTemplate(
   }
 
   if (!roles.some((role) => role.kind !== "approver")) {
-    return "Add at least one signer. Approvers approve or reject, so someone else has to sign.";
+    return tr(
+      "Add at least one signer. Approvers approve or reject, so someone else has to sign.",
+    );
   }
 
   const approverWithFields = roles.find(
@@ -287,7 +294,10 @@ export function describeUnsendableTemplate(
   );
 
   if (missing) {
-    return `Every signer must have at least one Signature field before sending. ${missing.name} is missing one.`;
+    return tr(
+      "Every signer must have at least one Signature field before sending. {name} is missing one.",
+      { name: missing.name },
+    );
   }
 
   const choiceProblem = findChoiceFieldProblem(parsed.data);
@@ -459,7 +469,7 @@ export async function saveEnvelopeAsTemplate(
   });
 
   if (!envelope) {
-    throw new TemplateError("Envelope not found.", 404);
+    throw new TemplateError(tr("Envelope not found."), 404);
   }
 
   const signers = [...envelope.signers].sort(
@@ -468,18 +478,22 @@ export async function saveEnvelopeAsTemplate(
 
   if (signers.length === 0) {
     throw new TemplateError(
-      "Add at least one signer before saving this as a template.",
+      tr("Add at least one signer before saving this as a template."),
       400,
     );
   }
 
   const roleNames =
     parsedInput.roleNames ??
-    signers.map((_, index) => `Signer ${String(index + 1)}`);
+    signers.map((_, index) =>
+      tr("Signer {value}", { value: String(index + 1) }),
+    );
 
   if (roleNames.length !== signers.length) {
     throw new TemplateError(
-      "The signers of this envelope have changed. Reload the page and try again.",
+      tr(
+        "The signers of this envelope have changed. Reload the page and try again.",
+      ),
       409,
     );
   }
@@ -539,7 +553,9 @@ export async function saveEnvelopeAsTemplate(
   } catch (error) {
     if (error instanceof EnvelopeDocumentAccessError) {
       throw new TemplateError(
-        "This envelope's document is no longer available, so it cannot be saved as a template.",
+        tr(
+          "This envelope's document is no longer available, so it cannot be saved as a template.",
+        ),
         error.statusCode,
       );
     }
@@ -623,7 +639,7 @@ export async function createDraftFromTemplate(
   const template = await getTemplateRow(userId, templateId, database);
 
   if (!template) {
-    throw new TemplateError("Template not found.", 404);
+    throw new TemplateError(tr("Template not found."), 404);
   }
 
   const roles = templateRolesSchema.safeParse(template.roles);
@@ -641,7 +657,7 @@ export async function createDraftFromTemplate(
 
   if (parsedInput.signers.length !== roles.data.length) {
     throw new TemplateError(
-      "Name one person for each signer in this template.",
+      tr("Name one person for each signer in this template."),
       400,
     );
   }
@@ -748,7 +764,7 @@ export async function deleteTemplate(
   );
 
   if (!template) {
-    throw new TemplateError("Template not found.", 404);
+    throw new TemplateError(tr("Template not found."), 404);
   }
 
   // The document goes first and the template only once it is gone. If
@@ -765,7 +781,9 @@ export async function deleteTemplate(
     );
 
     throw new TemplateError(
-      "The template's document could not be deleted, so the template was kept. Try again in a moment.",
+      tr(
+        "The template's document could not be deleted, so the template was kept. Try again in a moment.",
+      ),
       503,
     );
   }

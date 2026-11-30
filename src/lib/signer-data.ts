@@ -8,6 +8,7 @@ import {
 import { deleteEnvelopesAndFiles } from "./retention.ts";
 import { emailSchema } from "./schemas/common.ts";
 import { isMissingSchemaError } from "./settings.ts";
+import { tr } from "./i18n/index.ts";
 
 // What an administrator needs to answer a signer who asks for their data
 // (GDPR Articles 15 and 20) or for it to be erased (Article 17).
@@ -476,7 +477,9 @@ export async function exportSignerData(
     envelopes,
     exportedAt: new Date().toISOString(),
     fields,
-    note: "Signed PDFs and audit certificates are not included here. Download them from each envelope, or ask the sender.",
+    note: tr(
+      "Signed PDFs and audit certificates are not included here. Download them from each envelope, or ask the sender.",
+    ),
     webhookDeliveries,
   };
 }

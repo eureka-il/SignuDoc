@@ -19,6 +19,7 @@ import {
 } from "@/components/landing/landing-session-actions";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { tr } from "@/lib/i18n";
 
 type WorkflowStep = {
   body: string;
@@ -32,20 +33,26 @@ type FaqItem = {
 
 const workflowSteps: readonly WorkflowStep[] = [
   {
-    title: "Upload your PDF",
-    body: "Bring the contract you already wrote. No template rebuilding.",
+    title: tr("Upload your PDF"),
+    body: tr("Bring the contract you already wrote. No template rebuilding."),
   },
   {
-    title: "Add signers",
-    body: "Pick who signs first, second, third. Each person gets invited after the last one finishes.",
+    title: tr("Add signers"),
+    body: tr(
+      "Pick who signs first, second, third. Each person gets invited after the last one finishes.",
+    ),
   },
   {
-    title: "Place fields",
-    body: "Drop signature, initials, date, text, and checkbox fields onto the page.",
+    title: tr("Place fields"),
+    body: tr(
+      "Drop signature, initials, date, text, and checkbox fields onto the page.",
+    ),
   },
   {
-    title: "Send and track",
-    body: "Fire off a signing link. Nudge the slow ones. Download the final PDF.",
+    title: tr("Send and track"),
+    body: tr(
+      "Fire off a signing link. Nudge the slow ones. Download the final PDF.",
+    ),
   },
 ] as const;
 
@@ -57,43 +64,51 @@ type ComparisonRow = {
 
 const comparisonRows: readonly ComparisonRow[] = [
   {
-    feature: "Price",
-    signudoc: "Free forever",
-    perSeat: "Per user, every month",
+    feature: tr("Price"),
+    signudoc: tr("Free forever"),
+    perSeat: tr("Per user, every month"),
   },
   {
-    feature: "Envelopes per month",
-    signudoc: "Unlimited",
-    perSeat: "Capped by plan",
+    feature: tr("Envelopes per month"),
+    signudoc: tr("Unlimited"),
+    perSeat: tr("Capped by plan"),
   },
   {
-    feature: "Signers per document",
-    signudoc: "Up to 25",
-    perSeat: "Varies by plan",
+    feature: tr("Signers per document"),
+    signudoc: tr("Up to 25"),
+    perSeat: tr("Varies by plan"),
   },
-  { feature: "Reminders", signudoc: true, perSeat: "Higher plans only" },
+  {
+    feature: tr("Reminders"),
+    signudoc: true,
+    perSeat: tr("Higher plans only"),
+  },
 ] as const;
 
 const faqItems: readonly FaqItem[] = [
   {
-    question: "Do signers need a SignuDoc account?",
-    answer:
+    question: tr("Do signers need a SignuDoc account?"),
+    answer: tr(
       "Nope. You sign in to send documents, but your signers just click a link and sign. No account, no friction.",
+    ),
   },
   {
-    question: "What field types can I place on a document?",
-    answer:
+    question: tr("What field types can I place on a document?"),
+    answer: tr(
       "Signature, initials, date, text, and checkbox. Everything most documents need.",
+    ),
   },
   {
-    question: "Can I remind a signer if they are taking too long?",
-    answer:
+    question: tr("Can I remind a signer if they are taking too long?"),
+    answer: tr(
       "Yes. Hit the remind button and they get a nudge. No need to resend the whole document.",
+    ),
   },
   {
-    question: "What do I get when everyone finishes signing?",
-    answer:
+    question: tr("What do I get when everyone finishes signing?"),
+    answer: tr(
       "You get the final signed PDF plus a tamper-proof certificate. Download both in one click.",
+    ),
   },
 ] as const;
 
@@ -105,23 +120,31 @@ type SecurityPillar = {
 
 const securityPillars: readonly SecurityPillar[] = [
   {
-    title: "Encrypted at rest and in transit",
-    body: "Documents are kept in private, encrypted storage. All connections use HTTPS with HSTS enforcement.",
+    title: tr("Encrypted at rest and in transit"),
+    body: tr(
+      "Documents are kept in private, encrypted storage. All connections use HTTPS with HSTS enforcement.",
+    ),
     icon: ShieldCheck,
   },
   {
-    title: "Complete audit trail",
-    body: "Every view, signature, and decline is logged with timestamps and IP addresses. Download the certificate PDF as proof.",
+    title: tr("Complete audit trail"),
+    body: tr(
+      "Every view, signature, and decline is logged with timestamps and IP addresses. Download the certificate PDF as proof.",
+    ),
     icon: ClipboardCheck,
   },
   {
-    title: "Secure signing links",
-    body: "Each signer gets a unique cryptographic token. Links expire at the deadline the sender sets and can't be guessed or reused.",
+    title: tr("Secure signing links"),
+    body: tr(
+      "Each signer gets a unique cryptographic token. Links expire at the deadline the sender sets and can't be guessed or reused.",
+    ),
     icon: Link2,
   },
   {
-    title: "Open source",
-    body: "The entire codebase is public. Inspect the security model, audit the logic, or self-host on your own infrastructure.",
+    title: tr("Open source"),
+    body: tr(
+      "The entire codebase is public. Inspect the security model, audit the logic, or self-host on your own infrastructure.",
+    ),
     icon: Globe,
   },
 ];
@@ -140,7 +163,7 @@ export function LandingShell() {
 
           <PublicSessionMenu>
             <nav
-              aria-label="Public navigation"
+              aria-label={tr("Public navigation")}
               className="flex items-center gap-1 sm:gap-2"
             >
               <Link
@@ -151,14 +174,14 @@ export function LandingShell() {
                 href="/login"
                 prefetch
               >
-                Log in
+                {tr("Log in")}
               </Link>
               <Link
                 className={buttonVariants({ size: "sm" })}
                 href="/signup"
                 prefetch
               >
-                Start free
+                {tr("Start free")}
               </Link>
             </nav>
           </PublicSessionMenu>
@@ -171,15 +194,17 @@ export function LandingShell() {
             className="mx-auto max-w-[52rem] text-center"
             data-animate="enter"
           >
-            <SectionMarker>Free e-signature software</SectionMarker>
+            <SectionMarker>{tr("Free e-signature software")}</SectionMarker>
 
             <h1 className="mx-auto max-w-[18ch] text-[clamp(2.375rem,6vw,4.25rem)] font-extrabold leading-[1.04] tracking-[-0.045em] text-(--fg)">
-              Sign PDFs Online for Free.{" "}
-              <span className="text-(--accent)">No catch.</span>
+              {tr("Sign PDFs Online for Free.")}{" "}
+              <span className="text-(--accent)">{tr("No catch.")}</span>
             </h1>
 
             <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-(--secondary) sm:text-[1.1875rem]">
-              Upload a PDF, drop in signature fields, and send. That&apos;s it.
+              {tr(
+                "Upload a PDF, drop in signature fields, and send. That's it.",
+              )}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -188,7 +213,7 @@ export function LandingShell() {
                 className={buttonVariants({ size: "lg", variant: "outline" })}
                 href="#workflow"
               >
-                See how it works
+                {tr("See how it works")}
               </Link>
             </div>
           </div>
@@ -205,13 +230,14 @@ export function LandingShell() {
         <section className="scroll-mt-20 py-14 lg:py-20" id="workflow">
           <div className="page-width">
             <div className="mx-auto max-w-[40rem] text-center">
-              <SectionMarker>How it works</SectionMarker>
+              <SectionMarker>{tr("How it works")}</SectionMarker>
               <h2 className={sectionHeadingClassName}>
-                Four steps. One signed document.
+                {tr("Four steps. One signed document.")}
               </h2>
               <p className={sectionLeadClassName}>
-                Upload a PDF, set the signing order, place fields, and hit send.
-                Your signers don&apos;t even need an account.
+                {tr(
+                  "Upload a PDF, set the signing order, place fields, and hit send. Your signers don't even need an account.",
+                )}
               </p>
             </div>
 
@@ -239,14 +265,14 @@ export function LandingShell() {
         <section className="py-14 lg:py-20">
           <div className="page-width">
             <div className="mx-auto max-w-[40rem] text-center">
-              <SectionMarker>Security</SectionMarker>
+              <SectionMarker>{tr("Security")}</SectionMarker>
               <h2 className={sectionHeadingClassName}>
-                Your documents stay safe.
+                {tr("Your documents stay safe.")}
               </h2>
               <p className={sectionLeadClassName}>
-                Every PDF is encrypted, every action is logged, and every
-                signing link is cryptographically secured. The code is open
-                source so you can verify it yourself.
+                {tr(
+                  "Every PDF is encrypted, every action is logged, and every signing link is cryptographically secured. The code is open source so you can verify it yourself.",
+                )}
               </p>
             </div>
 
@@ -266,13 +292,14 @@ export function LandingShell() {
         <section className="py-14 lg:py-20">
           <div className="page-width">
             <div className="mx-auto max-w-[40rem] text-center">
-              <SectionMarker>Pricing</SectionMarker>
+              <SectionMarker>{tr("Pricing")}</SectionMarker>
               <h2 className={sectionHeadingClassName}>
-                Free beats $120 a year.
+                {tr("Free beats $120 a year.")}
               </h2>
               <p className={sectionLeadClassName}>
-                Everything below is included. Forever. For $0. See how that
-                stacks up against a typical per-seat e-signature plan.
+                {tr(
+                  "Everything below is included. Forever. For $0. See how that stacks up against a typical per-seat e-signature plan.",
+                )}
               </p>
             </div>
 
@@ -283,7 +310,7 @@ export function LandingShell() {
             <div className="mt-8 flex flex-col items-center gap-3 text-center">
               <LandingSessionPrimaryAction />
               <p className="text-sm text-(--tertiary)">
-                Your signers never need to create an account.
+                {tr("Your signers never need to create an account.")}
               </p>
             </div>
           </div>
@@ -293,8 +320,10 @@ export function LandingShell() {
           <div className="page-width">
             <div className="mx-auto max-w-[48rem]">
               <div className="text-center">
-                <SectionMarker>FAQ</SectionMarker>
-                <h2 className={sectionHeadingClassName}>Quick answers.</h2>
+                <SectionMarker>{tr("FAQ")}</SectionMarker>
+                <h2 className={sectionHeadingClassName}>
+                  {tr("Quick answers.")}
+                </h2>
               </div>
               <div className="mt-8 space-y-3">
                 {faqItems.map((item) => (
@@ -318,12 +347,16 @@ export function LandingShell() {
         <section className="page-width pb-10 pt-6 lg:pb-14">
           <div className="rounded-[2rem] bg-(--accent) px-6 py-14 text-center sm:px-10 lg:py-20">
             <div className="mx-auto max-w-[44rem]">
-              <p className="text-sm font-semibold text-white/80">Start free</p>
+              <p className="text-sm font-semibold text-white/80">
+                {tr("Start free")}
+              </p>
               <h2 className="mt-3 text-[clamp(2rem,4.5vw,3.25rem)] font-extrabold leading-[1.06] tracking-[-0.04em] text-white">
-                Send your next agreement. On us.
+                {tr("Send your next agreement. On us.")}
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-white/85">
-                No credit card. No per-envelope fees. Just upload and send.
+                {tr(
+                  "No credit card. No per-envelope fees. Just upload and send.",
+                )}
               </p>
 
               <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -332,8 +365,9 @@ export function LandingShell() {
               </div>
 
               <p className="mt-7 text-sm text-white/75">
-                Free • no signer account required • up to 25 signers per
-                document
+                {tr(
+                  "Free • no signer account required • up to 25 signers per document",
+                )}
               </p>
             </div>
           </div>
@@ -385,17 +419,17 @@ function ComparisonTable() {
           <thead>
             <tr>
               <th className="w-[36%] px-5 py-4 text-[0.8125rem] font-semibold text-(--tertiary)">
-                Feature
+                {tr("Feature")}
               </th>
               <th className="w-[32%] rounded-t-2xl bg-(--accent-softer) px-5 py-4 text-center">
                 <span className="inline-flex items-center gap-2 text-[1.0625rem] font-extrabold tracking-[-0.02em] text-(--fg)">
                   <BrandMark className="size-6 rounded-[0.5rem]" />
-                  SignuDoc
+                  {tr("SignuDoc")}
                 </span>
               </th>
               <th className="w-[32%] px-5 py-4 text-center">
                 <span className="text-[1.0625rem] font-bold tracking-[-0.02em] text-(--tertiary)">
-                  Per-seat plans
+                  {tr("Per-seat plans")}
                 </span>
               </th>
             </tr>
@@ -432,10 +466,13 @@ function ComparisonTable() {
             </p>
             <ComparisonMobileRow
               advantage
-              label="SignuDoc"
+              label={tr("SignuDoc")}
               value={row.signudoc}
             />
-            <ComparisonMobileRow label="Per-seat plans" value={row.perSeat} />
+            <ComparisonMobileRow
+              label={tr("Per-seat plans")}
+              value={row.perSeat}
+            />
           </div>
         ))}
       </div>
@@ -485,12 +522,12 @@ function ComparisonValue({
     return value ? (
       <span className="inline-flex size-7 items-center justify-center rounded-full bg-(--success-soft) text-(--success)">
         <CheckIcon aria-hidden="true" className="size-4" strokeWidth={3} />
-        <span className="sr-only">Included</span>
+        <span className="sr-only">{tr("Included")}</span>
       </span>
     ) : (
       <span className="inline-flex size-7 items-center justify-center rounded-full bg-(--danger-soft) text-(--danger)">
         <XIcon aria-hidden="true" className="size-4" strokeWidth={3} />
-        <span className="sr-only">Not included</span>
+        <span className="sr-only">{tr("Not included")}</span>
       </span>
     );
   }

@@ -1,3 +1,4 @@
+import { tr } from "./i18n/index.ts";
 // What the Two-step sign-in panel in Settings shows for an account. Kept
 // apart from the React component so every account kind (password-only,
 // SSO-only, and accounts with both) can be tested without a browser.
@@ -68,7 +69,14 @@ export function describeTwoFactorPanel({
     return {
       canDisable: false,
       canManage: false,
-      description: `This account signs in with single sign-on${providerQualifier} and has no ${productName} password. Two-step sign-in is managed by your identity provider instead of here.${requirementNote}`,
+      description: tr(
+        "This account signs in with single sign-on{providerQualifier} and has no {productName} password. Two-step sign-in is managed by your identity provider instead of here.{requirementNote}",
+        {
+          providerQualifier: providerQualifier,
+          productName: productName,
+          requirementNote: requirementNote,
+        },
+      ),
       mode: "sso-only",
       statusLabel: "Managed by identity provider",
       statusTone: "neutral",
@@ -78,7 +86,13 @@ export function describeTwoFactorPanel({
   return {
     canDisable: enabled && !required,
     canManage: true,
-    description: `After your password, ${productName} asks for a 6-digit code from an authenticator app on your phone, such as 1Password, Google Authenticator or Microsoft Authenticator. Someone who learns your password still cannot sign in.${required ? " Your organization requires it." : ""}`,
+    description: tr(
+      "After your password, {productName} asks for a 6-digit code from an authenticator app on your phone, such as 1Password, Google Authenticator or Microsoft Authenticator. Someone who learns your password still cannot sign in.{value}",
+      {
+        productName: productName,
+        value: required ? " Your organization requires it." : "",
+      },
+    ),
     mode: "password",
     statusLabel: enabled ? "On" : "Off",
     statusTone: enabled ? "success" : "neutral",

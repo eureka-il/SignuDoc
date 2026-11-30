@@ -8,6 +8,7 @@ import {
 } from "@/lib/security/route-controls";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
 import { checkForUpdate, getUpdateStatus } from "@/lib/software-update";
+import { tr } from "@/lib/i18n";
 
 // "Check for updates" in the SignuDoc section of Settings: whether a newer
 // release than the running version has been published. The page itself
@@ -47,7 +48,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "Updates could not be checked. Please try again." },
+      { error: tr("Updates could not be checked. Please try again.") },
       { status: 500 },
     );
   }

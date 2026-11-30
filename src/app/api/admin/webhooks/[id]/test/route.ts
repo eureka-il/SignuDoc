@@ -7,6 +7,7 @@ import {
 import { sendTestWebhook } from "@/lib/webhooks/deliver";
 import { getWebhookEndpoint } from "@/lib/webhooks/endpoints";
 import { handleWebhookAdmin, noStore } from "@/lib/webhooks/admin-route";
+import { tr } from "@/lib/i18n";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -31,14 +32,14 @@ export function POST(request: Request, context: RouteContext) {
 
     if (!endpoint) {
       return NextResponse.json(
-        { error: "That endpoint does not exist." },
+        { error: tr("That endpoint does not exist.") },
         { headers: noStore, status: 404 },
       );
     }
 
     if (!endpoint.enabled) {
       return NextResponse.json(
-        { error: "Turn the endpoint on first." },
+        { error: tr("Turn the endpoint on first.") },
         { headers: noStore, status: 409 },
       );
     }

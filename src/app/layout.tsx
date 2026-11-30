@@ -22,7 +22,7 @@ const assistant = Assistant({
 });
 
 export const metadata: Metadata = {
-  title: "SignuDoc",
+  title: tr("SignuDoc"),
   description: tr(
     "Free e-signature software for small businesses. Upload, send, sign — no enterprise circus required.",
   ),

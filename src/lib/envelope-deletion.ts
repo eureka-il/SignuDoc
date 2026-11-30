@@ -19,6 +19,7 @@ import {
 } from "./services/storage.ts";
 import { recordSystemAuditEvent } from "./services/system-audit.ts";
 import { resolveAppUrl } from "./utils/env.ts";
+import { tr } from "./i18n/index.ts";
 
 // An administrator may delete any finished envelope, their own or another
 // member's, but not at once. Asking schedules it: the envelope stays as it
@@ -93,21 +94,28 @@ function formatDay(timestamp: number): string {
 
 function parseReason(reason: unknown, part11: boolean): string | null {
   if (reason !== undefined && reason !== null && typeof reason !== "string") {
-    throw new EnvelopeMutationError("The reason must be text.", 400);
+    throw new EnvelopeMutationError(tr("The reason must be text."), 400);
   }
 
   const trimmed = typeof reason === "string" ? reason.trim() : "";
 
   if (trimmed.length > ENVELOPE_DELETION_REASON_MAX_LENGTH) {
     throw new EnvelopeMutationError(
-      `Keep the reason under ${String(ENVELOPE_DELETION_REASON_MAX_LENGTH)} characters.`,
+      tr(
+        "Keep the reason under {ENVELOPE_DELETION_REASON_MAX_LENGTH} characters.",
+        {
+          ENVELOPE_DELETION_REASON_MAX_LENGTH: String(
+            ENVELOPE_DELETION_REASON_MAX_LENGTH,
+          ),
+        },
+      ),
       400,
     );
   }
 
   if (part11 && trimmed.length === 0) {
     throw new EnvelopeMutationError(
-      "Give a reason for deleting this Part 11 record.",
+      tr("Give a reason for deleting this Part 11 record."),
       400,
     );
   }
@@ -141,7 +149,7 @@ async function lockFinishedEnvelope(
   );
 
   if (!located) {
-    throw new EnvelopeMutationError("Envelope not found.", 404);
+    throw new EnvelopeMutationError(tr("Envelope not found."), 404);
   }
 
   const owner = await queryOne<OwnerRow>(
@@ -166,7 +174,7 @@ async function lockFinishedEnvelope(
     // Someone else's envelope is not there for anyone but an
     // administrator.
     if (!actorIsOwner && !actorIsAdmin) {
-      throw new EnvelopeMutationError("Envelope not found.", 404);
+      throw new EnvelopeMutationError(tr("Envelope not found."), 404);
     }
   }
 
@@ -192,13 +200,15 @@ async function lockFinishedEnvelope(
   );
 
   if (!envelope) {
-    throw new EnvelopeMutationError("Envelope not found.", 404);
+    throw new EnvelopeMutationError(tr("Envelope not found."), 404);
   }
 
   if (envelope.ownerUserId !== located.ownerUserId) {
     // Handed to another administrator in the moment between.
     throw new EnvelopeMutationError(
-      "This envelope just moved to another account. Reload the page and try again.",
+      tr(
+        "This envelope just moved to another account. Reload the page and try again.",
+      ),
       409,
     );
   }
@@ -206,15 +216,15 @@ async function lockFinishedEnvelope(
   if (!(FINISHED_STATUSES as readonly string[]).includes(envelope.status)) {
     throw new EnvelopeMutationError(
       envelope.status === "sent"
-        ? "This envelope is still out for signature. Void it first."
-        : "Only finished envelopes can be deleted this way.",
+        ? tr("This envelope is still out for signature. Void it first.")
+        : tr("Only finished envelopes can be deleted this way."),
       409,
     );
   }
 
   if (!actorIsAdmin) {
     throw new EnvelopeMutationError(
-      "Only an administrator can delete a finished envelope.",
+      tr("Only an administrator can delete a finished envelope."),
       403,
     );
   }
@@ -274,7 +284,9 @@ type NoticeTarget = {
 };
 
 function greeting(target: NoticeTarget): string {
-  return `Hello ${target.ownerName?.trim() || target.ownerEmail},`;
+  return tr("Hello {value},", {
+    value: target.ownerName?.trim() || target.ownerEmail,
+  });
 }
 
 /**
@@ -306,9 +318,18 @@ async function sendDeletionNotice(
       textBody: [
         greeting(target),
         "",
-        `An administrator of your organization (${target.requestedByEmail}) has scheduled "${target.title}" and its audit trail to be deleted on or after ${formatDay(deleteOn)}.`,
+        tr(
+          'An administrator of your organization ({requestedByEmail}) has scheduled "{title}" and its audit trail to be deleted on or after {value}.',
+          {
+            requestedByEmail: target.requestedByEmail,
+            title: target.title,
+            value: formatDay(deleteOn),
+          },
+        ),
         "",
-        "Download the signed PDF and the certificate before then if you need to keep them. If this is a mistake, ask an administrator: they can cancel it until that day.",
+        tr(
+          "Download the signed PDF and the certificate before then if you need to keep them. If this is a mistake, ask an administrator: they can cancel it until that day.",
+        ),
         ...(link ? ["", link] : []),
       ].join("\n"),
       to: target.ownerEmail,
@@ -346,7 +367,10 @@ async function sendCancellationNotice(
       textBody: [
         greeting(target),
         "",
-        `An administrator of your organization (${target.cancelledByEmail}) has cancelled the deletion of "${target.title}". It stays as it is.`,
+        tr(
+          'An administrator of your organization ({cancelledByEmail}) has cancelled the deletion of "{title}". It stays as it is.',
+          { cancelledByEmail: target.cancelledByEmail, title: target.title },
+        ),
         ...(link ? ["", link] : []),
       ].join("\n"),
       to: target.ownerEmail,
@@ -433,7 +457,7 @@ export async function scheduleEnvelopeDeletion(
 
     if (inserted.rowCount !== 1) {
       throw new EnvelopeMutationError(
-        "This envelope is already scheduled to be deleted.",
+        tr("This envelope is already scheduled to be deleted."),
         409,
       );
     }
@@ -545,7 +569,7 @@ export async function cancelEnvelopeDeletion(
 
     if (!schedule) {
       throw new EnvelopeMutationError(
-        "This envelope is not scheduled to be deleted.",
+        tr("This envelope is not scheduled to be deleted."),
         409,
       );
     }

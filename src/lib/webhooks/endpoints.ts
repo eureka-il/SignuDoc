@@ -18,6 +18,7 @@ import type { EnvSource } from "../utils/env.ts";
 import { type WebhookEventType } from "./events.ts";
 import { parseWebhookUrl, WebhookUrlError } from "./safe-post.ts";
 import { generateWebhookSecret } from "./signing.ts";
+import { tr } from "../i18n/index.ts";
 
 // Webhook endpoints: where the install sends envelope events. They belong
 // to the whole install, as the email domain does, so only administrators
@@ -112,7 +113,10 @@ async function requireAdmin(actor: WebhookActor, tx: DbExecutor) {
   );
 
   if (row?.role !== "admin") {
-    throw new WebhookEndpointError("Only an administrator can do this.", 403);
+    throw new WebhookEndpointError(
+      tr("Only an administrator can do this."),
+      403,
+    );
   }
 }
 
@@ -181,7 +185,10 @@ export async function createWebhookEndpoint(
 
     if ((count?.count ?? 0) >= MAX_WEBHOOK_ENDPOINTS) {
       throw new WebhookEndpointError(
-        `An install can have up to ${String(MAX_WEBHOOK_ENDPOINTS)} webhook endpoints. Remove one first.`,
+        tr(
+          "An install can have up to {MAX_WEBHOOK_ENDPOINTS} webhook endpoints. Remove one first.",
+          { MAX_WEBHOOK_ENDPOINTS: String(MAX_WEBHOOK_ENDPOINTS) },
+        ),
         409,
       );
     }
@@ -248,7 +255,7 @@ export async function updateWebhookEndpoint(
     );
 
     if (!before) {
-      throw new WebhookEndpointError("That endpoint does not exist.", 404);
+      throw new WebhookEndpointError(tr("That endpoint does not exist."), 404);
     }
 
     const after = await queryOne<WebhookEndpoint>(
@@ -349,11 +356,21 @@ export async function rotateWebhookSecret(
       );
 
       if (!existing) {
-        throw new WebhookEndpointError("That endpoint does not exist.", 404);
+        throw new WebhookEndpointError(
+          tr("That endpoint does not exist."),
+          404,
+        );
       }
 
       throw new WebhookEndpointError(
-        `This endpoint's old secret still signs until ${new Date(existing.previousSecretExpiresAt * 1000).toISOString()}, so receivers can switch. Make another new secret after that, or remove the endpoint and add it again to replace its secret now.`,
+        tr(
+          "This endpoint's old secret still signs until {value}, so receivers can switch. Make another new secret after that, or remove the endpoint and add it again to replace its secret now.",
+          {
+            value: new Date(
+              existing.previousSecretExpiresAt * 1000,
+            ).toISOString(),
+          },
+        ),
         409,
       );
     }
@@ -388,7 +405,7 @@ export async function deleteWebhookEndpoint(
     );
 
     if (!removed) {
-      throw new WebhookEndpointError("That endpoint does not exist.", 404);
+      throw new WebhookEndpointError(tr("That endpoint does not exist."), 404);
     }
 
     await recordSystemAuditEvent(

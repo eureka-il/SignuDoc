@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getAuthSessionFromHeaders } from "@/lib/auth/server";
 import { AccountMutationError, updateSenderProfile } from "@/lib/account";
 import { getDb } from "@/lib/db/connection";
+import { tr } from "@/lib/i18n";
 
 export async function PATCH(request: Request) {
   const session = await getAuthSessionFromHeaders(request.headers);
@@ -40,7 +41,7 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json(
       {
-        error: "Unable to update your profile.",
+        error: tr("Unable to update your profile."),
       },
       { status: 500 },
     );

@@ -5,6 +5,7 @@ import {
   type StorageService,
 } from "./storage/types.ts";
 import { isPendingUploadKey } from "./storage-keys.ts";
+import { tr } from "../i18n/index.ts";
 
 // A pending upload is a PDF the browser sent straight to storage (see
 // direct-upload.ts). Nothing about it is trusted. The app reads it back
@@ -79,7 +80,7 @@ export async function readPendingUpload({
   userId: string;
 }): Promise<Uint8Array> {
   if (!isPendingUploadKey(key, userId)) {
-    throw new PendingUploadError("Invalid upload reference.");
+    throw new PendingUploadError(tr("Invalid upload reference."));
   }
 
   try {
@@ -95,7 +96,7 @@ export async function readPendingUpload({
   } catch (error) {
     if (error instanceof StorageObjectNotFoundError) {
       throw new PendingUploadError(
-        "The uploaded file was not found. Please upload it again.",
+        tr("The uploaded file was not found. Please upload it again."),
       );
     }
 

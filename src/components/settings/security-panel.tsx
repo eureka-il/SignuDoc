@@ -7,10 +7,11 @@ import {
   SESSION_IDLE_CHOICES,
   SESSION_MAX_HOURS_CHOICES,
 } from "@/lib/session-choices";
+import { tr } from "@/lib/i18n";
 
 // Sign-in security and the install's own audit trail. Administrators only.
 
-const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
+const GENERIC_ERROR_MESSAGE = tr("Something went wrong. Please try again.");
 
 type AuditResponse = {
   chain?:
@@ -21,46 +22,46 @@ type AuditResponse = {
 } | null;
 
 const EVENT_LABELS: Record<SystemAuditEvent["event"], string> = {
-  account_closure_requested: "Account closure requested",
-  account_deleted: "Account deleted",
+  account_closure_requested: tr("Account closure requested"),
+  account_deleted: tr("Account deleted"),
   api_key_created: "API key created",
   api_key_revoked: "API key revoked",
-  email_domain_changed: "Email domain changed",
-  embed_origin_added: "Site allowed to embed signing",
-  embed_origin_removed: "Site no longer allowed to embed signing",
-  envelope_deleted: "Finished envelope deleted",
-  envelope_deletion_cancelled: "Envelope deletion cancelled",
-  envelope_deletion_scheduled: "Envelope deletion scheduled",
-  envelope_file_downloaded: "Another member's file downloaded",
-  identity_verification_revoked: "Identity confirmation taken back",
-  identity_verified: "Identity confirmed",
-  logo_changed: "Logo changed",
-  part11_mode_changed: "Part 11 mode changed",
-  password_changed: "Password changed",
-  password_reset: "Password reset by email link",
-  reauthentication_failed: "Wrong password while signing",
-  role_changed: "Role changed",
-  settings_changed: "Settings changed",
-  sign_in_failed: "Sign-in failed",
-  sign_in_locked: "Sign-in stopped after wrong passwords",
-  sign_in_succeeded: "Signed in",
-  sessions_revoked: "Signed out everywhere",
-  signed_out: "Signed out",
-  signing_locked: "Signing locked",
-  signing_unlocked: "Signing unlocked",
-  team_created: "Team made",
-  team_deleted: "Team deleted",
-  team_member_added: "Added to a team",
-  team_member_removed: "Removed from a team",
-  team_updated: "Team changed",
-  two_factor_backup_codes_regenerated: "New backup codes made",
-  two_factor_disabled: "Two-step sign-in turned off",
-  two_factor_enabled: "Two-step sign-in turned on",
-  two_factor_requirement_changed: "Two-step sign-in requirement changed",
-  two_factor_reset: "Two-step sign-in reset by an administrator",
-  webhook_endpoint_changed: "Webhook endpoint changed",
-  webhook_endpoint_created: "Webhook endpoint added",
-  webhook_endpoint_deleted: "Webhook endpoint removed",
+  email_domain_changed: tr("Email domain changed"),
+  embed_origin_added: tr("Site allowed to embed signing"),
+  embed_origin_removed: tr("Site no longer allowed to embed signing"),
+  envelope_deleted: tr("Finished envelope deleted"),
+  envelope_deletion_cancelled: tr("Envelope deletion cancelled"),
+  envelope_deletion_scheduled: tr("Envelope deletion scheduled"),
+  envelope_file_downloaded: tr("Another member's file downloaded"),
+  identity_verification_revoked: tr("Identity confirmation taken back"),
+  identity_verified: tr("Identity confirmed"),
+  logo_changed: tr("Logo changed"),
+  part11_mode_changed: tr("Part 11 mode changed"),
+  password_changed: tr("Password changed"),
+  password_reset: tr("Password reset by email link"),
+  reauthentication_failed: tr("Wrong password while signing"),
+  role_changed: tr("Role changed"),
+  settings_changed: tr("Settings changed"),
+  sign_in_failed: tr("Sign-in failed"),
+  sign_in_locked: tr("Sign-in stopped after wrong passwords"),
+  sign_in_succeeded: tr("Signed in"),
+  sessions_revoked: tr("Signed out everywhere"),
+  signed_out: tr("Signed out"),
+  signing_locked: tr("Signing locked"),
+  signing_unlocked: tr("Signing unlocked"),
+  team_created: tr("Team made"),
+  team_deleted: tr("Team deleted"),
+  team_member_added: tr("Added to a team"),
+  team_member_removed: tr("Removed from a team"),
+  team_updated: tr("Team changed"),
+  two_factor_backup_codes_regenerated: tr("New backup codes made"),
+  two_factor_disabled: tr("Two-step sign-in turned off"),
+  two_factor_enabled: tr("Two-step sign-in turned on"),
+  two_factor_requirement_changed: tr("Two-step sign-in requirement changed"),
+  two_factor_reset: tr("Two-step sign-in reset by an administrator"),
+  webhook_endpoint_changed: tr("Webhook endpoint changed"),
+  webhook_endpoint_created: tr("Webhook endpoint added"),
+  webhook_endpoint_deleted: tr("Webhook endpoint removed"),
 };
 
 const SIGN_IN_FAILURE_REASONS: Record<string, string> = {
@@ -82,7 +83,7 @@ function describeEvent(event: SystemAuditEvent): string {
   switch (event.event) {
     case "part11_mode_changed":
     case "two_factor_requirement_changed":
-      return metadata.to === true ? "Turned on" : "Turned off";
+      return metadata.to === true ? tr("Turned on") : tr("Turned off");
     case "role_changed":
       return `${target ?? "Account"}: ${String(metadata.from)} to ${String(metadata.to)}`;
     case "settings_changed":
@@ -324,7 +325,7 @@ export function SecurityPanel({
 
       setSavedLimits(saved);
       setLimits(saved);
-      setLimitsMessage("Session limits saved.");
+      setLimitsMessage(tr("Session limits saved."));
       setAuditRevision((value) => value + 1);
     } catch {
       setError(GENERIC_ERROR_MESSAGE);
@@ -341,16 +342,12 @@ export function SecurityPanel({
     <div className="space-y-5 border-t border-(--border) pt-8" id="security">
       <div className="space-y-2">
         <h3 className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-          Sign-in security
+          {tr("Sign-in security")}
         </h3>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Two-step sign-in asks for a code from an authenticator app (such as
-          1Password, Google Authenticator or Microsoft Authenticator) after the
-          password. When you require it, anyone with a password who has not set
-          it up is asked to do so the next time they open the app, and can do
-          nothing else until they have. Accounts that only use single sign-on
-          are managed by their identity provider instead. Ten wrong passwords
-          for one email address stop sign-in for it for 15 minutes either way.
+          {tr(
+            "Two-step sign-in asks for a code from an authenticator app (such as 1Password, Google Authenticator or Microsoft Authenticator) after the password. When you require it, anyone with a password who has not set it up is asked to do so the next time they open the app, and can do nothing else until they have. Accounts that only use single sign-on are managed by their identity provider instead. Ten wrong passwords for one email address stop sign-in for it for 15 minutes either way.",
+          )}
         </p>
       </div>
 
@@ -364,7 +361,7 @@ export function SecurityPanel({
         <span
           className={`pill ${requireTwoFactor ? "pill-success" : "pill-neutral"}`}
         >
-          {requireTwoFactor ? "Required for everyone" : "Optional"}
+          {requireTwoFactor ? tr("Required for everyone") : tr("Optional")}
         </span>
         <button
           className={
@@ -375,24 +372,26 @@ export function SecurityPanel({
           type="button"
         >
           {isSaving
-            ? "Saving..."
+            ? tr("Saving...")
             : requireTwoFactor
-              ? "Stop requiring two-step sign-in"
-              : "Require two-step sign-in"}
+              ? tr("Stop requiring two-step sign-in")
+              : tr("Require two-step sign-in")}
         </button>
       </div>
 
       <div className="space-y-3">
-        <h4 className="text-[0.9375rem] font-bold text-(--fg)">Sessions</h4>
+        <h4 className="text-[0.9375rem] font-bold text-(--fg)">
+          {tr("Sessions")}
+        </h4>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          How long someone stays signed in. A change applies to everyone who is
-          signed in now, from their next click. Anyone can also sign out
-          everywhere from their own Settings.
+          {tr(
+            "How long someone stays signed in. A change applies to everyone who is signed in now, from their next click. Anyone can also sign out everywhere from their own Settings.",
+          )}
         </p>
         <div className="grid max-w-xl gap-4 sm:grid-cols-2">
           <label className="grid gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Sign out after no use for
+              {tr("Sign out after no use for")}
             </span>
             <select
               className="field-input"
@@ -409,7 +408,7 @@ export function SecurityPanel({
               }}
               value={limits.sessionIdleMinutes ?? ""}
             >
-              <option value="">Never</option>
+              <option value="">{tr("Never")}</option>
               {SESSION_IDLE_CHOICES.map((minutes) => (
                 <option key={minutes} value={minutes}>
                   {describeMinutes(minutes)}
@@ -419,7 +418,7 @@ export function SecurityPanel({
           </label>
           <label className="grid gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Sign out at the latest after
+              {tr("Sign out at the latest after")}
             </span>
             <select
               className="field-input"
@@ -436,7 +435,7 @@ export function SecurityPanel({
               }}
               value={limits.sessionMaxHours ?? ""}
             >
-              <option value="">7 days (the default)</option>
+              <option value="">{tr("7 days (the default)")}</option>
               {SESSION_MAX_HOURS_CHOICES.filter((hours) => hours !== 168).map(
                 (hours) => (
                   <option key={hours} value={hours}>
@@ -454,7 +453,7 @@ export function SecurityPanel({
             onClick={() => void saveLimits()}
             type="button"
           >
-            {isSaving ? "Saving..." : "Save session limits"}
+            {isSaving ? tr("Saving...") : tr("Save session limits")}
           </button>
           {limitsMessage ? (
             <span className="text-sm text-(--secondary)" role="status">
@@ -467,7 +466,7 @@ export function SecurityPanel({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h4 className="text-[0.9375rem] font-bold text-(--fg)">
-            Site audit trail
+            {tr("Site audit trail")}
           </h4>
           <div className="flex flex-wrap gap-2">
             <button
@@ -475,18 +474,17 @@ export function SecurityPanel({
               onClick={() => setAuditRevision((value) => value + 1)}
               type="button"
             >
-              Refresh
+              {tr("Refresh")}
             </button>
             <a className="btn-quiet" href="/api/admin/audit?format=csv">
-              Download as CSV
+              {tr("Download as CSV")}
             </a>
           </div>
         </div>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          Sign-ins and failed sign-ins, changes to how people sign in, and
-          changes to settings, roles, the logo, identity confirmations and
-          signing locks. Each envelope has its own trail too, which its sender
-          can export from the envelope&apos;s page.
+          {tr(
+            "Sign-ins and failed sign-ins, changes to how people sign in, and changes to settings, roles, the logo, identity confirmations and signing locks. Each envelope has its own trail too, which its sender can export from the envelope's page.",
+          )}
         </p>
 
         {audit?.error ? (
@@ -501,16 +499,23 @@ export function SecurityPanel({
             role="status"
           >
             {audit.chain.ok
-              ? `Hash chain intact across ${String(audit.chain.events)} events.`
-              : `The hash chain is broken at event ${String(audit.chain.brokenAtSequence)}: a row was changed or removed.`}
+              ? tr("Hash chain intact across {events} events.", {
+                  events: String(audit.chain.events),
+                })
+              : tr(
+                  "The hash chain is broken at event {brokenAtSequence}: a row was changed or removed.",
+                  { brokenAtSequence: String(audit.chain.brokenAtSequence) },
+                )}
           </p>
         ) : null}
 
         {audit?.events ? (
           audit.events.length === 0 ? (
-            <p className="text-sm text-(--secondary)">Nothing recorded yet.</p>
+            <p className="text-sm text-(--secondary)">
+              {tr("Nothing recorded yet.")}
+            </p>
           ) : (
-            <ul aria-label="Site audit trail" className="space-y-2">
+            <ul aria-label={tr("Site audit trail")} className="space-y-2">
               {audit.events.map((event) => (
                 <li className="well p-3 text-sm" key={event.id}>
                   <p className="font-semibold text-(--fg)">

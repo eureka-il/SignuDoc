@@ -8,6 +8,7 @@ import {
   StorageObjectNotFoundError,
   type StorageService,
 } from "./services/storage.ts";
+import { tr } from "./i18n/index.ts";
 
 type CreateDownloadResponseOptions = {
   storageService?: StorageService;
@@ -50,7 +51,10 @@ export async function createDownloadResponse(
     return new Response(object.stream, { headers, status: 200 });
   } catch (error) {
     if (error instanceof StorageObjectNotFoundError) {
-      throw new DownloadAccessError("This file is no longer available.", 404);
+      throw new DownloadAccessError(
+        tr("This file is no longer available."),
+        404,
+      );
     }
 
     throw error;

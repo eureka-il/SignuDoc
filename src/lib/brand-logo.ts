@@ -4,6 +4,7 @@ import { crc32, inflateSync } from "node:zlib";
 import { MAX_LOGO_BYTES, type LogoContentType } from "./branding.ts";
 import { getDb, queryOne, type DbExecutor } from "./db/connection.ts";
 import { invalidateSettingsCache, isMissingSchemaError } from "./settings.ts";
+import { tr } from "./i18n/index.ts";
 
 // The install's logo: one small image, kept in the settings row.
 //
@@ -163,7 +164,7 @@ function hasWholePngPixels(header: PngHeader, data: Uint8Array[]): boolean {
 
   if (expected > MAX_PNG_PIXEL_BYTES) {
     throw new BrandLogoError(
-      "This image has too many pixels for a logo. Choose a smaller one.",
+      tr("This image has too many pixels for a logo. Choose a smaller one."),
     );
   }
 
@@ -451,23 +452,23 @@ const COMPLETE_CHECKS: Record<LogoContentType, (bytes: Uint8Array) => boolean> =
 /** Checks an upload and says what it is. Throws when it cannot be a logo. */
 export function checkLogoUpload(bytes: Uint8Array): LogoContentType {
   if (bytes.length === 0) {
-    throw new BrandLogoError("Choose an image to upload.");
+    throw new BrandLogoError(tr("Choose an image to upload."));
   }
 
   if (bytes.length > MAX_LOGO_BYTES) {
-    throw new BrandLogoError("The logo must be 512 KB or smaller.", 413);
+    throw new BrandLogoError(tr("The logo must be 512 KB or smaller."), 413);
   }
 
   const contentType = sniffLogoContentType(bytes);
 
   if (!contentType) {
-    throw new BrandLogoError("The logo must be a PNG, JPEG or WebP image.");
+    throw new BrandLogoError(tr("The logo must be a PNG, JPEG or WebP image."));
   }
 
   // A matching signature doesn't mean the rest of the file is there.
   if (!COMPLETE_CHECKS[contentType](bytes)) {
     throw new BrandLogoError(
-      "This image is damaged or incomplete. Choose another file.",
+      tr("This image is damaged or incomplete. Choose another file."),
     );
   }
 

@@ -12,6 +12,7 @@ import {
   SigningMutationError,
   sendSignerEmailCode,
 } from "@/lib/signing";
+import { tr } from "@/lib/i18n";
 
 type EmailCodeRouteContext = {
   params: Promise<{
@@ -27,7 +28,7 @@ export async function POST(request: Request, context: EmailCodeRouteContext) {
     category: "signing_email_code",
     key: buildRateLimitKey(["signing-email-code", token]),
     limit: 5,
-    message: "Several codes were sent already. Check your email.",
+    message: tr("Several codes were sent already. Check your email."),
     request,
     windowMs: 60 * 60 * 1000,
   });
@@ -64,7 +65,7 @@ export async function POST(request: Request, context: EmailCodeRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "The code could not be sent right now." },
+      { error: tr("The code could not be sent right now.") },
       { headers: NO_STORE, status: 500 },
     );
   }

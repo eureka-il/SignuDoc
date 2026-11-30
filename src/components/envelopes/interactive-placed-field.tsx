@@ -8,6 +8,7 @@ import {
 
 import { releaseStaleFocusForCanvas } from "@/lib/prepare-shortcuts";
 import { type FieldResizeHandle } from "@/lib/utils/pdf-coords";
+import { tr } from "@/lib/i18n";
 
 const dragThresholdPx = 4;
 const compactFieldHeightThreshold = 0.045;
@@ -249,7 +250,10 @@ export function InteractivePlacedField({
       {isSelected
         ? resizeHandles.map((handle) => (
             <button
-              aria-label={`Resize ${label} field from ${handle.corner}`}
+              aria-label={tr("Resize {label} field from {corner}", {
+                label: label,
+                corner: handle.corner,
+              })}
               className={`absolute ${handle.positionClassName} ${handle.cursorClassName} z-1 size-4 rounded-full bg-white shadow-[0_4px_10px_rgba(28,29,43,0.18)]`}
               key={handle.corner}
               onPointerCancel={endGesture}

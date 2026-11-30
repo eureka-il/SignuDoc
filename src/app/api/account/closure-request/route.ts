@@ -4,6 +4,7 @@ import { getAuthSessionFromHeaders } from "@/lib/auth/server";
 import { AccountMutationError, requestAccountClosure } from "@/lib/account";
 import { getDb } from "@/lib/db/connection";
 import { getRequestClient } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 export async function POST(request: Request) {
   const session = await getAuthSessionFromHeaders(request.headers);
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
-        error: "Unable to submit the closure request.",
+        error: tr("Unable to submit the closure request."),
       },
       { status: 500 },
     );

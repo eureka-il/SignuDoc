@@ -20,6 +20,7 @@ import {
   ThumbnailValidationError,
 } from "@/lib/services/thumbnails";
 import { readLimitedBody } from "@/lib/utils/limited-body";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeThumbnailRouteContext = {
   params: Promise<{
@@ -111,7 +112,7 @@ export async function GET(
     });
 
     return NextResponse.json(
-      { error: "Unable to load this thumbnail." },
+      { error: tr("Unable to load this thumbnail.") },
       { headers: privateNoStore, status: 500 },
     );
   }
@@ -147,7 +148,7 @@ export async function PUT(
 
   if (Number.isFinite(declaredLength) && declaredLength > THUMBNAIL_MAX_BYTES) {
     return NextResponse.json(
-      { error: "The thumbnail is too large." },
+      { error: tr("The thumbnail is too large.") },
       { status: 413 },
     );
   }
@@ -159,7 +160,7 @@ export async function PUT(
 
     if (!body) {
       return NextResponse.json(
-        { error: "The thumbnail is too large." },
+        { error: tr("The thumbnail is too large.") },
         { status: 413 },
       );
     }
@@ -178,7 +179,7 @@ export async function PUT(
 
     if (access && !access.viewerIsOwner && !access.viewerIsAdmin) {
       return NextResponse.json(
-        { error: "Only the sender can save this thumbnail." },
+        { error: tr("Only the sender can save this thumbnail.") },
         { headers: privateNoStore, status: 403 },
       );
     }
@@ -212,7 +213,7 @@ export async function PUT(
     });
 
     return NextResponse.json(
-      { error: "Unable to save this thumbnail." },
+      { error: tr("Unable to save this thumbnail.") },
       { status: 500 },
     );
   }

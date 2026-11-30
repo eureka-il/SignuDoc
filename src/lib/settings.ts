@@ -14,6 +14,7 @@ import {
   type SignupPolicy,
 } from "./signup-policy.ts";
 import { getEnv, isHostedMode, type EnvSource } from "./utils/env.ts";
+import { tr } from "./i18n/index.ts";
 
 // Install-wide settings: one row in app_settings, written by the first-run
 // setup page and by an administrator in Settings.
@@ -639,7 +640,7 @@ export async function evaluateSignupRequest(
     return {
       allowed: false,
       code: "setup_required",
-      message: "This site has not been set up yet.",
+      message: tr("This site has not been set up yet."),
     };
   }
 

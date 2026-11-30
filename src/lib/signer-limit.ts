@@ -3,6 +3,7 @@ import {
   MAX_SIGNERS_CEILING,
 } from "./types/domain.ts";
 import { type EnvSource, readEnv } from "./utils/env.ts";
+import { tr } from "./i18n/index.ts";
 
 // How many signers one envelope may have on this install, up to
 // MAX_SIGNERS_CEILING (the certificate runs onto as many pages as it
@@ -24,5 +25,8 @@ export function getMaxSignersPerEnvelope(env: EnvSource = process.env): number {
 }
 
 export function describeSignerLimit(limit: number): string {
-  return `An envelope can have at most ${String(limit)} ${limit === 1 ? "signer" : "signers"}.`;
+  return tr("An envelope can have at most {limit} {value}.", {
+    limit: String(limit),
+    value: limit === 1 ? "signer" : "signers",
+  });
 }

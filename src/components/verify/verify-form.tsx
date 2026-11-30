@@ -117,7 +117,9 @@ export function VerifyForm() {
         ) : null}
         {hash ? (
           <p className="well break-all px-4 py-3 font-mono text-xs text-(--secondary)">
-            <bdi dir="ltr">SHA-256: {hash}</bdi>
+            <bdi dir="ltr">
+              {tr("SHA-256:")} {hash}
+            </bdi>
           </p>
         ) : null}
       </div>

@@ -1,4 +1,5 @@
 import { MANUAL_NUDGE_COOLDOWN_SECONDS } from "../types/domain.ts";
+import { tr } from "../i18n/index.ts";
 
 export function getManualNudgeAvailableAt(lastNudgedAt: number): number {
   return lastNudgedAt + MANUAL_NUDGE_COOLDOWN_SECONDS;
@@ -32,12 +33,12 @@ export function formatReminderInterval(intervalDays: number | null): string {
   }
 
   if (intervalDays === 1) {
-    return "Every day";
+    return tr("Every day");
   }
 
   return intervalDays === 7
-    ? "Every week"
-    : `Every ${String(intervalDays)} days`;
+    ? tr("Every week")
+    : tr("Every {intervalDays} days", { intervalDays: String(intervalDays) });
 }
 
 /**

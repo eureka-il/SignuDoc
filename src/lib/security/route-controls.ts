@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { logSecurityEvent } from "./logging.ts";
 import { consumeRateLimit } from "./rate-limit.ts";
 import { getClientIpAddress, getRequestPathname } from "./request.ts";
+import { tr } from "../i18n/index.ts";
 
 type RateLimitInput = {
   category: string;
@@ -41,7 +42,7 @@ export async function applyRateLimit(
 
   return NextResponse.json(
     {
-      error: input.message ?? "Too many requests. Please try again soon.",
+      error: input.message ?? tr("Too many requests. Please try again soon."),
     },
     {
       headers: { "retry-after": String(decision.retryAfterSeconds) },

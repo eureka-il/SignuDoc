@@ -1,5 +1,6 @@
 import { SigningDoneShell } from "@/components/signing/signing-done-shell";
 import { SigningStateScreen } from "@/components/signing/signing-state-screen";
+import { tr } from "@/lib/i18n";
 
 type SignDonePageProps = {
   searchParams?: Promise<{
@@ -20,8 +21,10 @@ export default async function SignDonePage({
   if (status === "voided") {
     return (
       <SigningStateScreen
-        description="The sender cancelled this document. No further action is needed."
-        title="This envelope has been voided"
+        description={tr(
+          "The sender cancelled this document. No further action is needed.",
+        )}
+        title={tr("This envelope has been voided")}
       />
     );
   }
@@ -29,8 +32,10 @@ export default async function SignDonePage({
   if (status === "declined") {
     return (
       <SigningStateScreen
-        description="A signer declined, or an approver rejected, this document. No further action is needed."
-        title="This envelope has been declined"
+        description={tr(
+          "A signer declined, or an approver rejected, this document. No further action is needed.",
+        )}
+        title={tr("This envelope has been declined")}
       />
     );
   }

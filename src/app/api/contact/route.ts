@@ -16,12 +16,13 @@ import {
   getRequestUserAgent,
 } from "@/lib/security/request";
 import { isHostedMode } from "@/lib/utils/env";
+import { tr } from "@/lib/i18n";
 
 export async function POST(request: Request) {
   // The public contact form belongs to the hosted service. Other installs
   // have no such page, so there is nothing for this route to accept.
   if (!isHostedMode()) {
-    return NextResponse.json({ error: "Not found." }, { status: 404 });
+    return NextResponse.json({ error: tr("Not found.") }, { status: 404 });
   }
 
   const ipAddress = getClientIpAddress(request.headers);
@@ -98,7 +99,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
-        error: "Unable to send your message right now.",
+        error: tr("Unable to send your message right now."),
       },
       { status: 500 },
     );

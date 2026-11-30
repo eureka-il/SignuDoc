@@ -320,16 +320,16 @@ function getSigningUnavailableMessage(
 ): string {
   switch (state) {
     case "already-signed":
-      return "You've already signed.";
+      return tr("You've already signed.");
     case "completed":
-      return "This envelope has been completed.";
+      return tr("This envelope has been completed.");
     case "declined":
-      return "This envelope has been declined.";
+      return tr("This envelope has been declined.");
     case "voided":
-      return "This envelope has been voided.";
+      return tr("This envelope has been voided.");
     case "expired":
     default:
-      return "This link has expired.";
+      return tr("This link has expired.");
   }
 }
 
@@ -520,8 +520,10 @@ function buildCompletionSignerEmail(input: {
   };
   const attachedLine = tr(
     input.attached
-      ? "The completed document and its certificate are attached. Keep them: they are your copy of the agreement."
-      : "The completed document and its certificate are ready.",
+      ? tr(
+          "The completed document and its certificate are attached. Keep them: they are your copy of the agreement.",
+        )
+      : tr("The completed document and its certificate are ready."),
   );
   const copyLine = tr("{sender} asked for you to receive a copy.", values);
   const subject = tr('"{title}" is fully signed', values);
@@ -835,7 +837,7 @@ async function lockSentEnvelope(
   if (locked.rowCount !== 1) {
     // Voided, declined or deleted since the page was opened.
     throw new SigningMutationError(
-      "This signing link is no longer active.",
+      tr("This signing link is no longer active."),
       409,
     );
   }
@@ -886,7 +888,7 @@ async function lockSignerForPresentedToken(
       locked.expiresAt < Math.floor(Date.now() / 1000))
   ) {
     throw new SigningMutationError(
-      "This signing link is no longer active.",
+      tr("This signing link is no longer active."),
       409,
     );
   }
@@ -977,7 +979,7 @@ function parsePngDataUrl(dataUrl: string): Uint8Array {
 
   if (!match?.[1]) {
     throw new SigningMutationError(
-      "Drawn signatures must be submitted as PNG images.",
+      tr("Drawn signatures must be submitted as PNG images."),
       400,
     );
   }
@@ -993,7 +995,7 @@ function parsePngDataUrl(dataUrl: string): Uint8Array {
 
   if (decodedByteLength > MAX_DRAWN_SIGNATURE_BYTES) {
     throw new SigningMutationError(
-      "Drawn signature image data is too large.",
+      tr("Drawn signature image data is too large."),
       400,
     );
   }
@@ -1001,12 +1003,15 @@ function parsePngDataUrl(dataUrl: string): Uint8Array {
   const imageBody = Buffer.from(base64Body, "base64");
 
   if (imageBody.byteLength === 0) {
-    throw new SigningMutationError("Drawn signature image data is empty.", 400);
+    throw new SigningMutationError(
+      tr("Drawn signature image data is empty."),
+      400,
+    );
   }
 
   if (imageBody.byteLength > MAX_DRAWN_SIGNATURE_BYTES) {
     throw new SigningMutationError(
-      "Drawn signature image data is too large.",
+      tr("Drawn signature image data is too large."),
       400,
     );
   }
@@ -1059,14 +1064,14 @@ function assertRadioGroupsAnswered(
 
   if (verdict === "too_many") {
     throw new SigningMutationError(
-      "Choose only one option in each group of radio buttons.",
+      tr("Choose only one option in each group of radio buttons."),
       400,
     );
   }
 
   if (verdict === "missing") {
     throw new SigningMutationError(
-      "Complete all required fields before finishing.",
+      tr("Complete all required fields before finishing."),
       400,
     );
   }
@@ -1276,7 +1281,7 @@ async function sendCompletionEmails(input: {
     recipients.map(async (signer) => {
       if (!signer.id) {
         throw new SigningMutationError(
-          "Completed signer records must include an id.",
+          tr("Completed signer records must include an id."),
           500,
         );
       }
@@ -1392,7 +1397,7 @@ export class SigningVerificationRequiredError extends Error {
   readonly statusCode = 401;
 
   constructor(details: SigningVerificationState) {
-    super("Confirm your identity to open this document.");
+    super(tr("Confirm your identity to open this document."));
     this.name = "SigningVerificationRequiredError";
     this.details = details;
   }
@@ -1473,7 +1478,7 @@ export async function sendSignerEmailCode(
   const now = Math.floor(Date.now() / 1000);
 
   if (!state.requireEmailCode) {
-    throw new SigningMutationError("No code is needed for this link.", 400);
+    throw new SigningMutationError(tr("No code is needed for this link."), 400);
   }
 
   if (
@@ -1532,7 +1537,7 @@ export async function sendSignerEmailCode(
 
     if (!stillThisLink) {
       throw new SigningMutationError(
-        "This signing link is no longer active.",
+        tr("This signing link is no longer active."),
         409,
       );
     }
@@ -1543,7 +1548,7 @@ export async function sendSignerEmailCode(
 
     if (current.emailCodeHash === null || current.emailCodeSentAt === null) {
       throw new SigningMutationError(
-        "The code could not be sent right now. Try again.",
+        tr("The code could not be sent right now. Try again."),
         503,
       );
     }
@@ -1649,7 +1654,7 @@ export async function verifySignerCheck(
   let passed = false;
 
   if (!requiredSignerChecks(state).includes(parsed.method)) {
-    throw new SigningMutationError("This check is not needed.", 400);
+    throw new SigningMutationError(tr("This check is not needed."), 400);
   }
 
   if (parsed.method === "account") {
@@ -1709,7 +1714,9 @@ export async function verifySignerCheck(
 
     if (!attempt.allowed) {
       throw new SigningMutationError(
-        "Too many wrong access codes. Ask the sender for the code, or for a new one.",
+        tr(
+          "Too many wrong access codes. Ask the sender for the code, or for a new one.",
+        ),
         429,
       );
     }
@@ -1742,7 +1749,7 @@ export async function verifySignerCheck(
 
     if (!current) {
       throw new SigningMutationError(
-        "That code has expired. Send a new one.",
+        tr("That code has expired. Send a new one."),
         410,
       );
     }
@@ -1785,7 +1792,7 @@ export async function verifySignerCheck(
   );
 
   if (!passed) {
-    throw new SigningMutationError("That code is not right.", 400);
+    throw new SigningMutationError(tr("That code is not right."), 400);
   }
 
   return [...new Set([...verifiedMethods, parsed.method])];
@@ -1820,7 +1827,10 @@ export async function checkSigningFieldFit(
   );
 
   if (!field) {
-    throw new SigningMutationError("That field is not yours to fill in.", 404);
+    throw new SigningMutationError(
+      tr("That field is not yours to fill in."),
+      404,
+    );
   }
 
   const tooLong = await findTypedValueTooLongForField(
@@ -1894,7 +1904,9 @@ export async function recordSignerConsent(
 
   if (parsed.disclosureVersion !== disclosureVersion) {
     throw new SigningMutationError(
-      "The disclosure has changed. Reload the page to read the current one.",
+      tr(
+        "The disclosure has changed. Reload the page to read the current one.",
+      ),
       409,
     );
   }
@@ -1937,7 +1949,7 @@ export async function recordSignerConsent(
 
       if (!current || current.signingTokenHash !== presentedTokenHash) {
         throw new SigningMutationError(
-          "This signing link is no longer active.",
+          tr("This signing link is no longer active."),
           409,
         );
       }
@@ -2062,7 +2074,9 @@ async function resolveSigningContext(
   if (signer.status === "signed") {
     throw new SigningAccessError(
       "already-signed",
-      isApprover(signer) ? "You've already approved this document." : undefined,
+      isApprover(signer)
+        ? tr("You've already approved this document.")
+        : undefined,
     );
   }
 
@@ -2175,7 +2189,7 @@ export async function getSigningPayloadForToken(
         page: field.page,
         required: field.required,
         signerId: field.signerId,
-        signerName: signerNamesById.get(field.signerId) ?? "Signed field",
+        signerName: signerNamesById.get(field.signerId) ?? tr("Signed field"),
         submittedAt: field.submittedAt!,
         type: field.type,
         value: field.value ?? null,
@@ -2270,14 +2284,16 @@ async function reauthenticatePart11Signer(
 
   if (!state.accountUserId || !meaning) {
     throw new SigningMutationError(
-      "This document was sent for Part 11 signatures but has no account or meaning for you. Ask the sender to send it again.",
+      tr(
+        "This document was sent for Part 11 signatures but has no account or meaning for you. Ask the sender to send it again.",
+      ),
       409,
     );
   }
 
   if (!reauthentication) {
     throw new SigningMutationError(
-      "Enter your email address and password to sign.",
+      tr("Enter your email address and password to sign."),
       400,
     );
   }
@@ -2354,7 +2370,9 @@ async function commitProviderRevision(
 
   if (!current) {
     throw new SigningMutationError(
-      "The document changed while you were signing. Open your signing link again.",
+      tr(
+        "The document changed while you were signing. Open your signing link again.",
+      ),
       409,
     );
   }
@@ -2378,7 +2396,7 @@ async function commitProviderRevision(
   );
 
   if (session.rowCount !== 1) {
-    throw new SigningMutationError("This signing session has ended.", 409);
+    throw new SigningMutationError(tr("This signing session has ended."), 409);
   }
 
   return current.revisionKey === completion.revision.key
@@ -2418,7 +2436,7 @@ async function assertStillSignersTurn(
 
   if (turn.rowCount !== 1) {
     throw new SigningMutationError(
-      "This signing link is no longer active.",
+      tr("This signing link is no longer active."),
       409,
     );
   }
@@ -2448,7 +2466,10 @@ async function assertTypedValuesFitTheirFields(
 
   if (tooLong) {
     throw new SigningMutationError(
-      `An answer on page ${tooLong.page} is too long to fit in its box on the document. Shorten it to ${tooLong.maxCharacters} characters or fewer, or ask the sender for a bigger box.`,
+      tr(
+        "An answer on page {page} is too long to fit in its box on the document. Shorten it to {maxCharacters} characters or fewer, or ask the sender for a bigger box.",
+        { page: tooLong.page, maxCharacters: tooLong.maxCharacters },
+      ),
       400,
     );
   }
@@ -2467,7 +2488,7 @@ function buildSignerSubmission(
 
   if (!currentSignerId) {
     throw new SigningMutationError(
-      "This signing link is no longer active.",
+      tr("This signing link is no longer active."),
       409,
     );
   }
@@ -2485,7 +2506,9 @@ function buildSignerSubmission(
   if (isApprover(context.signer)) {
     if (currentSignerFields.length > 0) {
       throw new SigningMutationError(
-        "This document has fields for an approver. Ask the sender to send it again.",
+        tr(
+          "This document has fields for an approver. Ask the sender to send it again.",
+        ),
         409,
       );
     }
@@ -2503,7 +2526,7 @@ function buildSignerSubmission(
 
   if (currentSignerFields.length === 0) {
     throw new SigningMutationError(
-      "No signable fields are assigned to this signer.",
+      tr("No signable fields are assigned to this signer."),
       400,
     );
   }
@@ -2522,7 +2545,7 @@ function buildSignerSubmission(
 
     if (relevantSubmissions.has(submission.fieldId)) {
       throw new SigningMutationError(
-        "Each field can only be submitted once.",
+        tr("Each field can only be submitted once."),
         400,
       );
     }
@@ -2673,7 +2696,7 @@ function buildSignerSubmission(
 
   if (missingRequiredField) {
     throw new SigningMutationError(
-      "Complete all required fields before finishing.",
+      tr("Complete all required fields before finishing."),
       400,
     );
   }
@@ -2697,7 +2720,7 @@ function buildSignerSubmission(
  */
 class SigningRouteChangedError extends Error {
   constructor() {
-    super("Another signer of this step signed at the same moment.");
+    super(tr("Another signer of this step signed at the same moment."));
     this.name = "SigningRouteChangedError";
   }
 }
@@ -2720,7 +2743,7 @@ async function retryWhileRouteChanges<T>(attempt: () => Promise<T>) {
 
       if (tries >= MAX_ROUTE_ATTEMPTS) {
         throw new SigningMutationError(
-          "Other signers were signing at the same moment. Try again.",
+          tr("Other signers were signing at the same moment. Try again."),
           409,
         );
       }
@@ -2789,8 +2812,10 @@ async function submitSigningOnce(
   if (approval !== isApprover(context.signer)) {
     throw new SigningMutationError(
       approval
-        ? "This link is for signing, not approving."
-        : "This link is for approving. Approve or reject the document from the page.",
+        ? tr("This link is for signing, not approving.")
+        : tr(
+            "This link is for approving. Approve or reject the document from the page.",
+          ),
       409,
     );
   }
@@ -2805,7 +2830,9 @@ async function submitSigningOnce(
       providerSignature)
   ) {
     throw new SigningMutationError(
-      "This document cannot be approved here. Ask the sender to send it again.",
+      tr(
+        "This document cannot be approved here. Ask the sender to send it again.",
+      ),
       409,
     );
   }
@@ -2817,13 +2844,15 @@ async function submitSigningOnce(
   } else if ((context.envelope.signatureLevel ?? "simple") === "simple") {
     if (providerSignature) {
       throw new SigningMutationError(
-        "This document is not signed through a signing provider.",
+        tr("This document is not signed through a signing provider."),
         409,
       );
     }
   } else if (!providerSignature) {
     throw new SigningMutationError(
-      "This document is signed with a certificate in your own name. Continue from the signing page.",
+      tr(
+        "This document is signed with a certificate in your own name. Continue from the signing page.",
+      ),
       409,
     );
   }
@@ -2836,7 +2865,7 @@ async function submitSigningOnce(
 
   if (signerChecks.state.consentedAt === null) {
     throw new SigningMutationError(
-      "Agree to use electronic records and signatures before signing.",
+      tr("Agree to use electronic records and signatures before signing."),
       409,
     );
   }
@@ -2950,7 +2979,7 @@ async function submitSigningOnce(
         if (!lockedEnvelope) {
           // Voided or declined since the page was opened.
           throw new SigningMutationError(
-            "This signing link is no longer active.",
+            tr("This signing link is no longer active."),
             409,
           );
         }
@@ -3002,7 +3031,7 @@ async function submitSigningOnce(
 
           if (result.rowCount !== 1) {
             throw new SigningMutationError(
-              "Unable to save one or more field values.",
+              tr("Unable to save one or more field values."),
               500,
             );
           }
@@ -3034,7 +3063,7 @@ async function submitSigningOnce(
 
         if (signedSignerResult.rowCount !== 1) {
           throw new SigningMutationError(
-            "This signing link is no longer active.",
+            tr("This signing link is no longer active."),
             409,
           );
         }
@@ -3093,7 +3122,7 @@ async function submitSigningOnce(
 
           if (!activatedNextSigner || !nextSigner.id) {
             throw new SigningMutationError(
-              "Unable to activate the next signer for this envelope.",
+              tr("Unable to activate the next signer for this envelope."),
               500,
             );
           }
@@ -3188,7 +3217,7 @@ async function submitSigningOnce(
 
     if (!sourcePdfHead.exists) {
       throw new SigningMutationError(
-        "The source document for this envelope could not be found.",
+        tr("The source document for this envelope could not be found."),
         500,
       );
     }
@@ -3325,7 +3354,7 @@ async function submitSigningOnce(
 
           if (result.rowCount !== 1) {
             throw new SigningMutationError(
-              "Unable to save one or more field values.",
+              tr("Unable to save one or more field values."),
               500,
             );
           }
@@ -3357,7 +3386,7 @@ async function submitSigningOnce(
 
         if (signedSignerResult.rowCount !== 1) {
           throw new SigningMutationError(
-            "This signing link is no longer active.",
+            tr("This signing link is no longer active."),
             409,
           );
         }
@@ -3391,7 +3420,7 @@ async function submitSigningOnce(
 
         if (completedEnvelopeResult.rowCount !== 1) {
           throw new SigningMutationError(
-            "Unable to finalize this completed envelope.",
+            tr("Unable to finalize this completed envelope."),
             500,
           );
         }
@@ -3515,7 +3544,7 @@ export async function prepareSignerSubmission(
     isApprover(context.signer)
   ) {
     throw new SigningMutationError(
-      "This document is not signed through a signing provider.",
+      tr("This document is not signed through a signing provider."),
       409,
     );
   }
@@ -3528,7 +3557,7 @@ export async function prepareSignerSubmission(
 
   if (signerChecks.state.consentedAt === null) {
     throw new SigningMutationError(
-      "Agree to use electronic records and signatures before signing.",
+      tr("Agree to use electronic records and signatures before signing."),
       409,
     );
   }
@@ -3589,7 +3618,7 @@ async function declineSigningOnce(
 
   if (!currentSignerId) {
     throw new SigningMutationError(
-      "This signing link is no longer active.",
+      tr("This signing link is no longer active."),
       409,
     );
   }
@@ -3602,7 +3631,7 @@ async function declineSigningOnce(
 
   if (!sourcePdfHead.exists) {
     throw new SigningMutationError(
-      "The source document for this envelope could not be found.",
+      tr("The source document for this envelope could not be found."),
       500,
     );
   }
@@ -3687,7 +3716,9 @@ async function declineSigningOnce(
 
     if (recipientsChanged) {
       throw new SigningMutationError(
-        "This envelope changed while you were declining. Open your signing link again.",
+        tr(
+          "This envelope changed while you were declining. Open your signing link again.",
+        ),
         409,
       );
     }
@@ -3789,7 +3820,7 @@ async function declineSigningOnce(
 
     if (declinedSignerResult.rowCount !== 1) {
       throw new SigningMutationError(
-        "This signing link is no longer active.",
+        tr("This signing link is no longer active."),
         409,
       );
     }
@@ -3819,7 +3850,7 @@ async function declineSigningOnce(
 
     if (declinedEnvelopeResult.rowCount !== 1) {
       throw new SigningMutationError(
-        "This signing link is no longer active.",
+        tr("This signing link is no longer active."),
         409,
       );
     }

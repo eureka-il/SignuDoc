@@ -22,6 +22,7 @@ import {
   getRequestUserAgent,
 } from "@/lib/security/request";
 import { readLimitedBody } from "@/lib/utils/limited-body";
+import { tr } from "@/lib/i18n";
 
 // An approver approves the document. Rejecting goes through the decline
 // route, which records a rejection for an approver (signing.ts). The same
@@ -89,7 +90,7 @@ export async function POST(request: Request, context: ApproveRouteContext) {
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
-        { error: error.issues[0]?.message ?? "Invalid approval." },
+        { error: error.issues[0]?.message ?? tr("Invalid approval.") },
         { headers: NO_STORE, status: 400 },
       );
     }
@@ -120,7 +121,7 @@ export async function POST(request: Request, context: ApproveRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "Unable to record the approval." },
+      { error: tr("Unable to record the approval.") },
       { headers: NO_STORE, status: 500 },
     );
   }

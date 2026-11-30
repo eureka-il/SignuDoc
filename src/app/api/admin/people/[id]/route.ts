@@ -18,6 +18,7 @@ import {
   getRequestClient,
   getRequestPathname,
 } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type PersonRouteContext = {
   params: Promise<{
@@ -62,7 +63,7 @@ export async function PATCH(request: Request, context: PersonRouteContext) {
 
   if (!role) {
     return NextResponse.json(
-      { error: "Choose administrator or member." },
+      { error: tr("Choose administrator or member.") },
       { headers: noStore, status: 400 },
     );
   }
@@ -106,7 +107,7 @@ export async function PATCH(request: Request, context: PersonRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "That change could not be saved." },
+      { error: tr("That change could not be saved.") },
       { headers: noStore, status: 500 },
     );
   }

@@ -7,6 +7,7 @@ import { Brand } from "@/components/layout/brand";
 import { primaryNavItems } from "@/components/layout/nav-items";
 import { cn } from "@/lib/cn";
 import type { DashboardEnvelopeListItem } from "@/lib/envelopes";
+import { tr } from "@/lib/i18n";
 
 const previewUser = {
   initials: "AR",
@@ -17,48 +18,48 @@ const previewFilter: DashboardFilter = "All";
 const previewEnvelopes: readonly DashboardEnvelopeListItem[] = [
   {
     contextLine: "2 signers · 6 fields placed",
-    createdAtLabel: "Mar 15, 2026",
+    createdAtLabel: tr("Mar 15, 2026"),
     id: "preview-draft",
     searchableEmails: ["ops@northline.example", "legal@riverbank.example"],
     status: "draft",
-    statusLabel: "Draft",
-    title: "Master Services Agreement",
+    statusLabel: tr("Draft"),
+    title: tr("Master Services Agreement"),
   },
   {
-    contextLine: "Sent to: counsel@oakline.example, finance@aster.example",
-    createdAtLabel: "Mar 10, 2026",
+    contextLine: tr("Sent to: counsel@oakline.example, finance@aster.example"),
+    createdAtLabel: tr("Mar 10, 2026"),
     id: "preview-completed",
     searchableEmails: ["counsel@oakline.example", "finance@aster.example"],
     status: "completed",
-    statusLabel: "Completed",
-    title: "Independent Contractor Agreement",
+    statusLabel: tr("Completed"),
+    title: tr("Independent Contractor Agreement"),
   },
   {
-    contextLine: "Waiting on: team@harbor.example",
-    createdAtLabel: "Mar 8, 2026",
+    contextLine: tr("Waiting on: team@harbor.example"),
+    createdAtLabel: tr("Mar 8, 2026"),
     id: "preview-sent",
     searchableEmails: ["team@harbor.example"],
     status: "sent",
     statusLabel: "1 of 2 signed",
-    title: "NDA - Product Demo",
+    title: tr("NDA - Product Demo"),
   },
   {
-    contextLine: "Voided on Mar 10, 2026",
-    createdAtLabel: "Mar 8, 2026",
+    contextLine: tr("Voided on Mar 10, 2026"),
+    createdAtLabel: tr("Mar 8, 2026"),
     id: "preview-voided",
     searchableEmails: ["legal@atlas.example"],
     status: "voided",
-    statusLabel: "Voided",
-    title: "Supplier Terms - Atlas",
+    statusLabel: tr("Voided"),
+    title: tr("Supplier Terms - Atlas"),
   },
   {
-    contextLine: "Declined by: arivera@samplemail.example",
-    createdAtLabel: "Feb 27, 2026",
+    contextLine: tr("Declined by: arivera@samplemail.example"),
+    createdAtLabel: tr("Feb 27, 2026"),
     id: "preview-declined",
     searchableEmails: ["arivera@samplemail.example"],
     status: "declined",
-    statusLabel: "Declined",
-    title: "Offer Letter - A. Rivera",
+    statusLabel: tr("Declined"),
+    title: tr("Offer Letter - A. Rivera"),
   },
 ] as const;
 

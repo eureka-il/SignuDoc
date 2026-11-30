@@ -9,6 +9,7 @@ import {
 } from "../security/request.ts";
 import { getSettings } from "../settings.ts";
 import { WebhookEndpointError, type WebhookActor } from "./endpoints.ts";
+import { tr } from "../i18n/index.ts";
 
 // What every /api/admin/webhooks route shares: administrators only, not on
 // a hosted install, never cached, and known errors become plain messages.
@@ -26,7 +27,7 @@ export type AdminRouteWords = {
 
 const WEBHOOK_WORDS: AdminRouteWords = {
   failure: "Unexpected failure in a webhook settings request.",
-  hosted: "Webhooks are for self-hosted installs.",
+  hosted: tr("Webhooks are for self-hosted installs."),
 };
 
 export async function handleWebhookAdmin(
@@ -85,7 +86,7 @@ export async function handleWebhookAdmin(
     });
 
     return NextResponse.json(
-      { error: "Something went wrong. Try again." },
+      { error: tr("Something went wrong. Try again.") },
       { headers: noStore, status: 500 },
     );
   }
@@ -109,7 +110,7 @@ export async function readJsonObject(
 /** The answer to a body readJsonObject could not read. */
 export function notAJsonObject(): Response {
   return NextResponse.json(
-    { error: "Send the request as a JSON object." },
+    { error: tr("Send the request as a JSON object.") },
     { headers: noStore, status: 400 },
   );
 }

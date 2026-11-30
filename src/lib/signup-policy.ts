@@ -1,3 +1,4 @@
+import { tr } from "./i18n/index.ts";
 // Who may create an account on this install. Signers never need an account,
 // so none of this affects people who are only sent a document to sign.
 
@@ -114,17 +115,19 @@ export function suggestSignupPolicy(adminEmail: string): SignupPolicy {
 
 export function describeSignupPolicy(policy: SignupPolicy): string {
   if (policy.signupMode === "open") {
-    return "Anyone can create an account.";
+    return tr("Anyone can create an account.");
   }
 
   if (
     policy.signupMode === "domains" &&
     policy.allowedEmailDomains.length > 0
   ) {
-    return `Accounts can be created with an email address at ${formatDomainList(policy.allowedEmailDomains)}.`;
+    return tr("Accounts can be created with an email address at {value}.", {
+      value: formatDomainList(policy.allowedEmailDomains),
+    });
   }
 
-  return "New accounts are not being accepted.";
+  return tr("New accounts are not being accepted.");
 }
 
 function formatDomainList(domains: readonly string[]): string {
@@ -164,6 +167,6 @@ export function evaluateSignup(
   return {
     allowed: false,
     code: "signup_closed",
-    message: "New accounts are not being accepted.",
+    message: tr("New accounts are not being accepted."),
   };
 }

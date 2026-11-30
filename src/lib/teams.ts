@@ -11,6 +11,7 @@ import {
 } from "./db/connection.ts";
 import { emailSchema } from "./schemas/common.ts";
 import { recordSystemAuditEvent } from "./services/system-audit.ts";
+import { tr } from "./i18n/index.ts";
 
 // Teams: people who can see each other's sent envelopes (what that lets
 // them do is in envelope-access.ts). Only an administrator makes a team,
@@ -51,8 +52,8 @@ export class TeamError extends Error {
 const teamNameSchema = z
   .string()
   .trim()
-  .min(1, "Give the team a name.")
-  .max(MAX_TEAM_NAME_LENGTH, "Keep the team's name to 80 characters.");
+  .min(1, tr("Give the team a name."))
+  .max(MAX_TEAM_NAME_LENGTH, tr("Keep the team's name to 80 characters."));
 
 export const createTeamSchema = z.object({
   name: teamNameSchema,
@@ -71,7 +72,7 @@ function parseInput<T>(schema: z.ZodType<T>, input: unknown): T {
 
   if (!parsed.success) {
     throw new TeamError(
-      parsed.error.issues[0]?.message ?? "Check what you entered.",
+      parsed.error.issues[0]?.message ?? tr("Check what you entered."),
       400,
     );
   }
@@ -100,7 +101,7 @@ async function assertAdministrator(actor: TeamActor, tx: DbExecutor) {
   );
 
   if (account?.role !== "admin") {
-    throw new TeamError("Only an administrator can change teams.", 403);
+    throw new TeamError(tr("Only an administrator can change teams."), 403);
   }
 }
 
@@ -113,7 +114,7 @@ async function lockTeam(teamId: string, tx: DbExecutor) {
   );
 
   if (!team) {
-    throw new TeamError("That team no longer exists.", 404);
+    throw new TeamError(tr("That team no longer exists."), 404);
   }
 
   return team;
@@ -203,7 +204,7 @@ export async function createTeam(
     }, database);
   } catch (error) {
     if (isUniqueViolation(error)) {
-      throw new TeamError("There is already a team with that name.", 409);
+      throw new TeamError(tr("There is already a team with that name."), 409);
     }
 
     throw error;
@@ -252,7 +253,7 @@ export async function updateTeam(
     }, database);
   } catch (error) {
     if (isUniqueViolation(error)) {
-      throw new TeamError("There is already a team with that name.", 409);
+      throw new TeamError(tr("There is already a team with that name."), 409);
     }
 
     throw error;
@@ -321,7 +322,9 @@ export async function addTeamMember(
 
     if (!member) {
       throw new TeamError(
-        "Nobody has an account with that email address. They need one before they can join a team.",
+        tr(
+          "Nobody has an account with that email address. They need one before they can join a team.",
+        ),
         404,
       );
     }
@@ -383,7 +386,7 @@ export async function removeTeamMember(
     );
 
     if (!removed) {
-      throw new TeamError("That person is not on this team.", 404);
+      throw new TeamError(tr("That person is not on this team."), 404);
     }
 
     await recordSystemAuditEvent(

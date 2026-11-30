@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { Branding } from "./branding.ts";
 import { ServiceConfigurationError } from "./services/service-config.ts";
 import { getBranding, isFreshInstall } from "./settings.ts";
+import { tr } from "./i18n/index.ts";
 
 /**
  * Page title and description for an install that is not the hosted service:
@@ -26,7 +27,9 @@ export async function getInstallMetadata(): Promise<Metadata> {
   }
 
   return {
-    description: `Send and sign documents with ${branding.productName}.`,
+    description: tr("Send and sign documents with {productName}.", {
+      productName: branding.productName,
+    }),
     title: branding.productName,
   };
 }

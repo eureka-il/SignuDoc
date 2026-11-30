@@ -33,6 +33,7 @@ import {
   type SealIdentity,
   type SealOptions,
 } from "./pdf-seal.ts";
+import { tr } from "../i18n/index.ts";
 
 // Where the install's seal key comes from:
 //
@@ -269,7 +270,10 @@ export async function saveInstallSealedPdf(
     name: branding.organizationName ?? branding.productName,
     reason:
       purpose === "signed-document"
-        ? `Signed with ${branding.productName}; sealed so that later changes are detectable`
+        ? tr(
+            "Signed with {productName}; sealed so that later changes are detectable",
+            { productName: branding.productName },
+          )
         : `${branding.productName} audit certificate`,
     timestampUrl,
   };

@@ -179,8 +179,12 @@ export function buildExpiryNotice(envelope: ExpiredEnvelopeRow) {
     : "";
   const recoveryLine = tr(
     envelope.delivery === "embedded"
-      ? "To give signers more time, open the envelope and set a new deadline. Previous embedded signing links stay expired, so your app will need to request a fresh signing link before signing can resume. If the document is no longer needed, void it."
-      : "To give signers more time, open the envelope and set a new deadline. The signing link that was already sent will work again. If the document is no longer needed, void it.",
+      ? tr(
+          "To give signers more time, open the envelope and set a new deadline. Previous embedded signing links stay expired, so your app will need to request a fresh signing link before signing can resume. If the document is no longer needed, void it.",
+        )
+      : tr(
+          "To give signers more time, open the envelope and set a new deadline. The signing link that was already sent will work again. If the document is no longer needed, void it.",
+        ),
   );
   const owner = envelope.ownerName?.trim() || envelope.ownerEmail;
 

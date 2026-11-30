@@ -18,6 +18,7 @@ import {
   assertServiceConfig,
   ServiceConfigurationError,
 } from "./service-config.ts";
+import { tr } from "../i18n/index.ts";
 
 // The addresses mail is sent from and replied to are not needed here: they
 // come from RESEND_FROM_EMAIL and SUPPORT_EMAIL when those are set, and from
@@ -140,7 +141,7 @@ function getResendErrorMessage(error: unknown): string {
     return (error as { message: string }).message;
   }
 
-  return "Email delivery failed.";
+  return tr("Email delivery failed.");
 }
 
 function buildResendOptions(options?: EmailSendOptions) {
@@ -330,8 +331,9 @@ export async function resolveEmailAddresses(
 }
 
 /** What a sender is told when an action needs email and none is connected. */
-export const EMAIL_NOT_CONNECTED_MESSAGE =
-  "Email is not set up yet, so signers can't be emailed. An administrator can finish email setup in Settings, Organization.";
+export const EMAIL_NOT_CONNECTED_MESSAGE = tr(
+  "Email is not set up yet, so signers can't be emailed. An administrator can finish email setup in Settings, Organization.",
+);
 
 /**
  * Whether an error is createEmailService's refusal for a missing provider

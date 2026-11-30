@@ -14,13 +14,16 @@ import {
   optionalTrimmedString,
   unixTimestampSchema,
 } from "./common.ts";
+import { tr } from "../i18n/index.ts";
 
 export const signerStatusSchema = z.enum(signerStatuses);
 export const recipientRoleSchema = z.enum(recipientRoles);
-export const duplicateSignerEmailMessage =
-  "Each signer must have a unique email address.";
-export const duplicateCopyRecipientEmailMessage =
-  "This address is already a signer or a copy recipient.";
+export const duplicateSignerEmailMessage = tr(
+  "Each signer must have a unique email address.",
+);
+export const duplicateCopyRecipientEmailMessage = tr(
+  "This address is already a signer or a copy recipient.",
+);
 
 /** Someone who receives the finished document without signing it. */
 export const copyRecipientSchema = z.object({
@@ -87,7 +90,7 @@ export const signerListSchema = z
       if (signOrders.has(signer.signOrder)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Each signer must have a unique routing order",
+          message: tr("Each signer must have a unique routing order"),
           path: [index, "signOrder"],
         });
       }
@@ -165,8 +168,9 @@ export const declineEnvelopeSchema = z.object({
   reason: optionalTrimmedString(1000),
 });
 
-export const missingCorrectedSignerFieldsMessage =
-  "Provide a name, an email address, or both.";
+export const missingCorrectedSignerFieldsMessage = tr(
+  "Provide a name, an email address, or both.",
+);
 
 /** Name and/or email for a signer who has not signed or declined. */
 export const correctSentSignerSchema = z

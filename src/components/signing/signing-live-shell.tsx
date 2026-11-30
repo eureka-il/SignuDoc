@@ -1053,7 +1053,7 @@ export function SigningLiveShell({
                 {record.envelopeTitle}
               </p>
               <p className="mt-0.5 truncate text-[0.8125rem] text-(--tertiary)">
-                From {record.senderName}
+                {tr("From")} {record.senderName}
               </p>
             </div>
           </div>
@@ -1064,7 +1064,9 @@ export function SigningLiveShell({
               href={`${record.documentUrl}?download=1`}
             >
               <DownloadIcon aria-hidden="true" className="size-4" />
-              <span className="sr-only sm:not-sr-only">Download PDF</span>
+              <span className="sr-only sm:not-sr-only">
+                {tr("Download PDF")}
+              </span>
             </a>
             <ShellButton
               className="min-h-11 px-4"
@@ -1084,9 +1086,11 @@ export function SigningLiveShell({
       <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-5 px-4 pb-8 pt-1 sm:px-6">
         {isApprover ? (
           <div className="notice notice-accent" role="status">
-            {record.senderName} asks you to review &ldquo;{record.envelopeTitle}
-            &rdquo; and approve or reject it. You have nothing to fill in, and
-            nothing of yours is added to the document.
+            {record.senderName} {tr("asks you to review “")}
+            {record.envelopeTitle}
+            {tr(
+              "” and approve or reject it. You have nothing to fill in, and nothing of yours is added to the document.",
+            )}
           </div>
         ) : null}
         {signatureProblem && providerSignature ? (
@@ -1131,7 +1135,7 @@ export function SigningLiveShell({
                     <ChevronLeftIcon className="size-4" />
                   </button>
                   <div className="min-w-[7.5rem] text-center">
-                    <p className="sr-only">Document page</p>
+                    <p className="sr-only">{tr("Document page")}</p>
                     <p className="text-sm font-bold text-(--fg)">
                       {tr("Page {page} of {count}", {
                         count: record.pageCount,
@@ -1314,7 +1318,7 @@ export function SigningLiveShell({
                     className="mt-1.5 text-[0.8125rem] font-semibold leading-5 text-(--danger)"
                     role="alert"
                   >
-                    A number field marked in red does not hold a number.{" "}
+                    {tr("A number field marked in red does not hold a number.")}{" "}
                     {NUMBER_ENTRY_MESSAGE}
                   </p>
                 ) : null}
@@ -1324,9 +1328,12 @@ export function SigningLiveShell({
                     key={field.id}
                     role="alert"
                   >
-                    A text box on page {field.page} is full: shorten your answer
-                    to {tooLongAnswers[field.id]} characters or fewer so all of
-                    it fits on the document.
+                    {tr("A text box on page")} {field.page}{" "}
+                    {tr("is full: shorten your answer to")}{" "}
+                    {tooLongAnswers[field.id]}{" "}
+                    {tr(
+                      "characters or fewer so all of it fits on the document.",
+                    )}
                   </p>
                 ))}
                 <div
@@ -1366,7 +1373,7 @@ export function SigningLiveShell({
               hidden={isApprover}
             >
               <div className="flex items-center justify-between gap-3">
-                <p className="section-eyebrow">Assigned fields</p>
+                <p className="section-eyebrow">{tr("Assigned fields")}</p>
                 <span className="pill pill-neutral">
                   {actionSummaryFields.length}
                 </span>
@@ -1445,8 +1452,8 @@ export function SigningLiveShell({
         <DialogFrame
           description={tr(
             isApprover
-              ? 'You are approving "{title}" from {sender}.'
-              : 'You are signing "{title}" from {sender}.',
+              ? tr('You are approving "{title}" from {sender}.')
+              : tr('You are signing "{title}" from {sender}.'),
             { sender: record.senderName, title: record.envelopeTitle },
           )}
           title={
@@ -1472,8 +1479,12 @@ export function SigningLiveShell({
               <p>
                 {tr(
                   providerSignature.level === "qualified"
-                    ? "This document asks for a qualified electronic signature, made with a certificate in your own name."
-                    : "This document asks for an advanced electronic signature, made with a certificate in your own name.",
+                    ? tr(
+                        "This document asks for a qualified electronic signature, made with a certificate in your own name.",
+                      )
+                    : tr(
+                        "This document asks for an advanced electronic signature, made with a certificate in your own name.",
+                      ),
                 )}
               </p>
               <p>
@@ -1654,8 +1665,12 @@ export function SigningLiveShell({
         <DialogFrame
           description={tr(
             isApprover
-              ? "The sender ({sender}) will be notified that you rejected it. This ends the envelope for everyone and cannot be undone."
-              : "The sender ({sender}) will be notified that you declined. This ends the envelope for everyone and cannot be undone.",
+              ? tr(
+                  "The sender ({sender}) will be notified that you rejected it. This ends the envelope for everyone and cannot be undone.",
+                )
+              : tr(
+                  "The sender ({sender}) will be notified that you declined. This ends the envelope for everyone and cannot be undone.",
+                ),
             { sender: record.senderName },
           )}
           title={
@@ -2247,7 +2262,9 @@ function SignatureModal({
           <>
             <label className="grid gap-1.5">
               <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-                {fieldType === "initials" ? "Type initials" : "Type signature"}
+                {fieldType === "initials"
+                  ? tr("Type initials")
+                  : tr("Type signature")}
               </span>
               <input
                 autoFocus
@@ -2296,8 +2313,8 @@ function SignatureModal({
                     inputMethod: "drawn",
                     value:
                       fieldType === "initials"
-                        ? "Drawn initials"
-                        : "Drawn signature",
+                        ? tr("Drawn initials")
+                        : tr("Drawn signature"),
                   }
                 : {
                     imageDataUrl: null,

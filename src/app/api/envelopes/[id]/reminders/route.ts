@@ -13,6 +13,7 @@ import {
   buildRateLimitKey,
 } from "@/lib/security/route-controls";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeRemindersRouteContext = {
   params: Promise<{
@@ -58,8 +59,9 @@ export async function POST(
   if (!parsed.success) {
     return NextResponse.json(
       {
-        error:
+        error: tr(
           "Choose reminders between 1 and 30 days apart, or turn them off.",
+        ),
       },
       { headers: noStore, status: 400 },
     );
@@ -91,7 +93,7 @@ export async function POST(
     });
 
     return NextResponse.json(
-      { error: "Unable to change the reminders." },
+      { error: tr("Unable to change the reminders.") },
       { headers: noStore, status: 500 },
     );
   }

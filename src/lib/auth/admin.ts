@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getDb, queryOne, type DbExecutor } from "../db/connection.ts";
 import { isMissingSchemaError } from "../settings.ts";
 import { requireVerifiedSenderSession } from "./route-session.ts";
+import { tr } from "../i18n/index.ts";
 
 /**
  * Whether this user is the install's administrator. Asked of the database
@@ -40,7 +41,7 @@ export async function requireAdminSession(request: Request) {
 
   if (!(await isAdminUser(sessionResult.user.id))) {
     return NextResponse.json(
-      { error: "Only an administrator can do this." },
+      { error: tr("Only an administrator can do this.") },
       { status: 403 },
     );
   }

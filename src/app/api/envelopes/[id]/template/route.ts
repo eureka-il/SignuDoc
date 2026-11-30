@@ -10,6 +10,7 @@ import {
 } from "@/lib/security/route-controls";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
 import { saveEnvelopeAsTemplate, TemplateError } from "@/lib/templates";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeTemplateRouteContext = {
   params: Promise<{
@@ -58,7 +59,7 @@ export async function POST(
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
-        { error: error.issues[0]?.message ?? "Invalid template request." },
+        { error: error.issues[0]?.message ?? tr("Invalid template request.") },
         { status: 400 },
       );
     }
@@ -79,7 +80,7 @@ export async function POST(
     });
 
     return NextResponse.json(
-      { error: "Unable to save this as a template." },
+      { error: tr("Unable to save this as a template.") },
       { status: 500 },
     );
   }

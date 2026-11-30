@@ -1,3 +1,4 @@
+import { tr } from "./i18n/index.ts";
 // A queue for slow work that several parts of a page may ask for at once,
 // such as drawing a thumbnail from a PDF. It does three things:
 //
@@ -20,7 +21,7 @@ export type SharedQueueRequest<T> = {
 /** What a job that was dropped before it started rejects with. */
 export class NobodyWaitingError extends Error {
   constructor(key: string) {
-    super(`Nobody is waiting for "${key}" any more.`);
+    super(tr('Nobody is waiting for "{key}" any more.', { key: key }));
     this.name = "NobodyWaitingError";
   }
 }

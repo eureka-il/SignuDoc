@@ -12,6 +12,7 @@ import { createEmailService, type EmailService } from "./services/email.ts";
 import { recordSystemAuditEvent } from "./services/system-audit.ts";
 import { getBranding, getSettings } from "./settings.ts";
 import { type SignatureMeaning } from "./types/domain.ts";
+import { tr } from "./i18n/index.ts";
 
 // Part 11 mode: the controls 21 CFR Part 11 asks of a system that keeps
 // signed electronic records, for installs that turn it on.
@@ -127,13 +128,19 @@ export function describePart11SignerProblem(
   }
 
   if (account.identityVerifiedAt === null) {
-    return `An administrator has to confirm ${signer.name}'s identity under Settings, People before they can sign.`;
+    return tr(
+      "An administrator has to confirm {name}'s identity under Settings, People before they can sign.",
+      { name: signer.name },
+    );
   }
 
   // The signature is shown and recorded under the confirmed person's name,
   // so the envelope has to be sent to that person, not under another name.
   if (!namesMatch(signer.name, account.name)) {
-    return `The account for ${signer.email} is confirmed as ${account.name}. Part 11 signatures are made in the confirmed name, so use that name for this signer.`;
+    return tr(
+      "The account for {email} is confirmed as {name}. Part 11 signatures are made in the confirmed name, so use that name for this signer.",
+      { email: signer.email, name: account.name },
+    );
   }
 
   if (account.signingLockedAt !== null) {
@@ -141,7 +148,10 @@ export function describePart11SignerProblem(
   }
 
   if (!signer.signatureMeaning) {
-    return `Choose what ${signer.name}'s signature means (approval, review, responsibility or authorship).`;
+    return tr(
+      "Choose what {name}'s signature means (approval, review, responsibility or authorship).",
+      { name: signer.name },
+    );
   }
 
   return null;
@@ -162,7 +172,7 @@ async function assertActorIsAdmin(actor: Actor, tx: DbExecutor) {
   );
 
   if (row?.role !== "admin") {
-    throw new Part11Error("Only an administrator can do this.", 403);
+    throw new Part11Error(tr("Only an administrator can do this."), 403);
   }
 }
 
@@ -195,7 +205,7 @@ async function lockTarget(
   );
 
   if (!target) {
-    throw new Part11Error("That account no longer exists.", 404);
+    throw new Part11Error(tr("That account no longer exists."), 404);
   }
 
   return target;
@@ -216,7 +226,9 @@ export async function setIdentityVerification(
 
   if (input.verified && !note) {
     throw new Part11Error(
-      "Say how you checked this person's identity, for example the document you saw.",
+      tr(
+        "Say how you checked this person's identity, for example the document you saw.",
+      ),
       400,
     );
   }
@@ -228,7 +240,7 @@ export async function setIdentityVerification(
 
     if (input.verified && !target.emailVerified) {
       throw new Part11Error(
-        "This person has not confirmed their email address yet.",
+        tr("This person has not confirmed their email address yet."),
         409,
       );
     }
@@ -361,18 +373,31 @@ export function describeSigningCredentialFailure(
   result: Omit<SigningPasswordFailure, "ok">,
 ): string {
   if (result.identityNotConfirmed) {
-    return "Your account cannot sign this document right now: an administrator has to confirm your identity, and your email address must be confirmed. Ask the sender or an administrator.";
+    return tr(
+      "Your account cannot sign this document right now: an administrator has to confirm your identity, and your email address must be confirmed. Ask the sender or an administrator.",
+    );
   }
 
   if (result.signerNameMismatch) {
-    return "This signing link was sent under a different name than your account's confirmed name. Part 11 signatures are made in the confirmed name, so this invitation cannot be signed. Ask the sender to void this envelope with a reason and send a new one in your confirmed name.";
+    return tr(
+      "This signing link was sent under a different name than your account's confirmed name. Part 11 signatures are made in the confirmed name, so this invitation cannot be signed. Ask the sender to void this envelope with a reason and send a new one in your confirmed name.",
+    );
   }
 
   if (result.locked) {
-    return `This account is locked for signing after ${MAX_SIGNING_PASSWORD_ATTEMPTS} wrong passwords. Ask an administrator to unlock it.`;
+    return tr(
+      "This account is locked for signing after {MAX_SIGNING_PASSWORD_ATTEMPTS} wrong passwords. Ask an administrator to unlock it.",
+      { MAX_SIGNING_PASSWORD_ATTEMPTS: MAX_SIGNING_PASSWORD_ATTEMPTS },
+    );
   }
 
-  return `That email address or password is not right. ${result.attemptsLeft} ${result.attemptsLeft === 1 ? "try is" : "tries are"} left before the account is locked for signing.`;
+  return tr(
+    "That email address or password is not right. {attemptsLeft} {value} left before the account is locked for signing.",
+    {
+      attemptsLeft: result.attemptsLeft,
+      value: result.attemptsLeft === 1 ? "try is" : "tries are",
+    },
+  );
 }
 
 /**
@@ -575,15 +600,19 @@ async function alertAdministrators(
     const textBody = [
       `${person.name} <${person.email}> gave the wrong password ${MAX_SIGNING_PASSWORD_ATTEMPTS} times in a row while signing on ${productName}.`,
       "",
-      "Their account can no longer sign until an administrator unlocks it under Settings, People.",
-      "If this was not them, someone may be trying to sign in their name. Check with them before unlocking.",
+      tr(
+        "Their account can no longer sign until an administrator unlocks it under Settings, People.",
+      ),
+      tr(
+        "If this was not them, someone may be trying to sign in their name. Check with them before unlocking.",
+      ),
     ].join("\n");
 
     // One failed delivery must not keep the alert from the others.
     for (const admin of admins) {
       try {
         await service.send({
-          subject: `Signing locked for ${person.name}`,
+          subject: tr("Signing locked for {name}", { name: person.name }),
           template: "signing_lock_alert",
           textBody,
           to: admin.email,
@@ -624,7 +653,9 @@ export async function setPart11Mode(
 
     if (enabled && current?.retentionDays != null) {
       throw new Part11Error(
-        "Turn off the retention period under Organization first. Part 11 records are kept for as long as the rules that apply to them require.",
+        tr(
+          "Turn off the retention period under Organization first. Part 11 records are kept for as long as the rules that apply to them require.",
+        ),
         409,
       );
     }

@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db/connection";
 import { deleteDraftEnvelope, EnvelopeMutationError } from "@/lib/envelopes";
 import { logRouteError } from "@/lib/security/logging";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeRouteContext = {
   params: Promise<{
@@ -51,7 +52,7 @@ export async function DELETE(request: Request, context: EnvelopeRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "Unable to delete this draft envelope." },
+      { error: tr("Unable to delete this draft envelope.") },
       { status: 500 },
     );
   }

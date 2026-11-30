@@ -11,6 +11,7 @@ import { logRouteError } from "@/lib/security/logging";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
 import { buildContentDisposition } from "@/lib/services/storage";
 import { recordSystemAuditEvent } from "@/lib/services/system-audit";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeDocumentRouteContext = {
   params: Promise<{
@@ -101,7 +102,7 @@ export async function GET(
     });
 
     return NextResponse.json(
-      { error: "Unable to load this draft document." },
+      { error: tr("Unable to load this draft document.") },
       {
         headers: {
           "cache-control": "private, no-store",

@@ -13,6 +13,7 @@ import { resolveEnvelopeViewerAccess } from "@/lib/envelope-access";
 import { logRouteError } from "@/lib/security/logging";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
 import { recordSystemAuditEvent } from "@/lib/services/system-audit";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeDownloadRouteContext = {
   params: Promise<{
@@ -84,7 +85,7 @@ export async function GET(
       const issue = error.issues[0];
 
       return NextResponse.json(
-        { error: issue?.message ?? "Invalid download request." },
+        { error: issue?.message ?? tr("Invalid download request.") },
         { status: 400 },
       );
     }
@@ -110,7 +111,7 @@ export async function GET(
     });
 
     return NextResponse.json(
-      { error: "Unable to start this download." },
+      { error: tr("Unable to start this download.") },
       {
         headers: {
           "cache-control": "private, no-store",

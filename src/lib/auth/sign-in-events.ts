@@ -28,6 +28,7 @@ import {
   SIGN_IN_LOCKED_MESSAGE,
   userHasPassword,
 } from "../sign-in-security.ts";
+import { tr } from "../i18n/index.ts";
 
 // Puts sign-ins and changes to how people sign in into the install's audit
 // trail, and stops sign-in for an address after too many wrong passwords
@@ -242,7 +243,7 @@ export function signInEvents() {
             if (!allowed) {
               throw new APIError("UNAUTHORIZED", {
                 code: "SESSION_ENDED",
-                message: "Your session has ended. Sign in again.",
+                message: tr("Your session has ended. Sign in again."),
               });
             }
           }),
@@ -262,7 +263,9 @@ export function signInEvents() {
             ) {
               throw new APIError("BAD_REQUEST", {
                 code: "ID_TOKEN_SIGN_IN_NOT_ALLOWED",
-                message: "Sign in through your organization's sign-in page.",
+                message: tr(
+                  "Sign in through your organization's sign-in page.",
+                ),
               });
             }
           }),
@@ -280,8 +283,9 @@ export function signInEvents() {
             ) {
               throw new APIError("BAD_REQUEST", {
                 code: "TRUST_DEVICE_NOT_ALLOWED",
-                message:
+                message: tr(
                   "This install asks for the second step at every sign-in.",
+                ),
               });
             }
 
@@ -327,8 +331,9 @@ export function signInEvents() {
             if (!(await userHasPassword(session.user.id))) {
               throw new APIError("BAD_REQUEST", {
                 code: "PASSWORD_REQUIRED_FOR_TWO_FACTOR",
-                message:
+                message: tr(
                   "This account signs in with single sign-on and has no password here. Two-step sign-in is managed by your identity provider.",
+                ),
               });
             }
           }),
@@ -342,8 +347,9 @@ export function signInEvents() {
             if ((await getSettings()).requireTwoFactor) {
               throw new APIError("FORBIDDEN", {
                 code: "TWO_FACTOR_REQUIRED_BY_ADMINISTRATOR",
-                message:
+                message: tr(
                   "Your organization requires two-step sign-in, so it cannot be turned off.",
+                ),
               });
             }
           }),

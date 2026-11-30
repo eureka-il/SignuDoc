@@ -7,6 +7,7 @@ import { logRouteError } from "@/lib/security/logging";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
 import { buildContentDisposition } from "@/lib/services/storage";
 import { recordSystemAuditEvent } from "@/lib/services/system-audit";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeAuditRouteContext = {
   params: Promise<{
@@ -83,7 +84,7 @@ export async function GET(
     });
 
     return NextResponse.json(
-      { error: "The audit trail could not be exported." },
+      { error: tr("The audit trail could not be exported.") },
       { status: 500 },
     );
   }

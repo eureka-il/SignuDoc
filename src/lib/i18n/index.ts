@@ -1,5 +1,7 @@
 import { escapeHtml } from "../utils/html.ts";
 import { HE } from "./he.ts";
+import { HE_LEGAL } from "./he-legal.ts";
+import { HE_UI } from "./he-ui.ts";
 
 /**
  * A small string layer. Source strings are written in English and looked up
@@ -11,6 +13,13 @@ import { HE } from "./he.ts";
  * the client and at run time on the server.
  */
 export type Locale = "en" | "he";
+
+/** Every Hebrew string. The general table wins where both have a key. */
+const HEBREW: Readonly<Record<string, string>> = {
+  ...HE_LEGAL,
+  ...HE_UI,
+  ...HE,
+};
 
 export function resolveLocale(value: string | undefined): Locale {
   return value?.trim().toLowerCase() === "en" ? "en" : "he";
@@ -35,7 +44,7 @@ function fill(template: string, params?: Params): string {
  * both languages, so the order of words can differ between them.
  */
 export function tr(english: string, params?: Params): string {
-  return fill(LOCALE === "he" ? (HE[english] ?? english) : english, params);
+  return fill(LOCALE === "he" ? (HEBREW[english] ?? english) : english, params);
 }
 
 /** `tr` for a fixed locale, for code that is tested in both languages. */
@@ -44,7 +53,7 @@ export function trFor(
   english: string,
   params?: Params,
 ): string {
-  return fill(locale === "he" ? (HE[english] ?? english) : english, params);
+  return fill(locale === "he" ? (HEBREW[english] ?? english) : english, params);
 }
 
 /**

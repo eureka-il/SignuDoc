@@ -19,6 +19,7 @@ import {
   notAJsonObject,
   readJsonObject,
 } from "@/lib/webhooks/admin-route";
+import { tr } from "@/lib/i18n";
 
 // Webhook endpoints for the whole install. Administrators only. The signing
 // secret is in the response that creates an endpoint, and nowhere else.
@@ -65,8 +66,9 @@ export function POST(request: Request) {
       if (!events || description === null) {
         return NextResponse.json(
           {
-            error:
+            error: tr(
               "Choose at least one event, and keep the description to 200 characters.",
+            ),
           },
           { headers: noStore, status: 400 },
         );

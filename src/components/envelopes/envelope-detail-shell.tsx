@@ -44,6 +44,7 @@ import {
   ENVELOPE_REMINDER_DAY_OPTIONS,
 } from "@/lib/types/domain";
 import { getSignerPalette } from "./signer-palette";
+import { tr } from "@/lib/i18n";
 
 /** A finished envelope an administrator has scheduled to be deleted. */
 export type EnvelopeDeletionNotice = {
@@ -123,11 +124,11 @@ const statusPillClasses: Record<EnvelopeStatus, string> = {
 };
 
 const statusLabelMap: Record<EnvelopeStatus, string> = {
-  completed: "Completed",
-  declined: "Declined",
-  draft: "Draft",
-  sent: "Sent",
-  voided: "Voided",
+  completed: tr("Completed"),
+  declined: tr("Declined"),
+  draft: tr("Draft"),
+  sent: tr("Sent"),
+  voided: tr("Voided"),
 };
 
 const signerStatusPillClasses: Record<SignerStatus, string> = {
@@ -138,10 +139,10 @@ const signerStatusPillClasses: Record<SignerStatus, string> = {
 };
 
 const signerStatusLabelMap: Record<SignerStatus, string> = {
-  declined: "Declined",
-  pending: "Pending",
-  signed: "Signed",
-  waiting: "Waiting",
+  declined: tr("Declined"),
+  pending: tr("Pending"),
+  signed: tr("Signed"),
+  waiting: tr("Waiting"),
 };
 
 const signerStatusIcons: Record<SignerStatus, LucideIcon> = {
@@ -194,13 +195,13 @@ export function EnvelopeDetailShell({
   if (initialState === "error") {
     return (
       <StatusPanel
-        description="Couldn't load this envelope. Please try again."
+        description={tr("Couldn't load this envelope. Please try again.")}
         footer={
           <ShellButton onClick={handleRetry} variant="secondary">
-            Retry
+            {tr("Retry")}
           </ShellButton>
         }
-        title="Couldn't load this envelope"
+        title={tr("Couldn't load this envelope")}
         tone="error"
       />
     );
@@ -209,10 +210,12 @@ export function EnvelopeDetailShell({
   if (initialState === "not-found") {
     return (
       <StatusPanel
-        action={{ href: "/dashboard", label: "Back to documents" }}
-        description="We couldn't find this envelope, or you no longer have access to it."
-        eyebrow="Unavailable"
-        title="This envelope is unavailable"
+        action={{ href: "/dashboard", label: tr("Back to documents") }}
+        description={tr(
+          "We couldn't find this envelope, or you no longer have access to it.",
+        )}
+        eyebrow={tr("Unavailable")}
+        title={tr("This envelope is unavailable")}
         tone="error"
       />
     );
@@ -221,13 +224,13 @@ export function EnvelopeDetailShell({
   if (!record) {
     return (
       <StatusPanel
-        description="Couldn't load this envelope. Please try again."
+        description={tr("Couldn't load this envelope. Please try again.")}
         footer={
           <ShellButton onClick={handleRetry} variant="secondary">
-            Retry
+            {tr("Retry")}
           </ShellButton>
         }
-        title="Couldn't load this envelope"
+        title={tr("Couldn't load this envelope")}
         tone="error"
       />
     );
@@ -249,7 +252,9 @@ export function EnvelopeDetailShell({
     !manualReminderState.canSend;
   const reminderHelperText =
     activeRecord.status === "sent" && manualReminderState?.nextAvailableAtLabel
-      ? `You can send another reminder after ${manualReminderState.nextAvailableAtLabel}.`
+      ? tr("You can send another reminder after {nextAvailableAtLabel}.", {
+          nextAvailableAtLabel: manualReminderState.nextAvailableAtLabel,
+        })
       : null;
   const deadlineText = !deadline
     ? null
@@ -322,7 +327,9 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(payload?.error ?? "Unable to send a reminder right now.");
+      setActionError(
+        payload?.error ?? tr("Unable to send a reminder right now."),
+      );
     } finally {
       setIsSendingReminder(false);
     }
@@ -347,9 +354,9 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(payload?.error ?? "Unable to change the deadline.");
+      setActionError(payload?.error ?? tr("Unable to change the deadline."));
     } catch {
-      setActionError("Unable to change the deadline.");
+      setActionError(tr("Unable to change the deadline."));
     } finally {
       setIsChangingDeadline(false);
     }
@@ -384,9 +391,9 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(payload?.error ?? "Unable to correct this signer.");
+      setActionError(payload?.error ?? tr("Unable to correct this signer."));
     } catch {
-      setActionError("Unable to correct this signer.");
+      setActionError(tr("Unable to correct this signer."));
     } finally {
       setIsCorrectingSigner(false);
     }
@@ -411,9 +418,9 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(payload?.error ?? "Unable to change the reminders.");
+      setActionError(payload?.error ?? tr("Unable to change the reminders."));
     } catch {
-      setActionError("Unable to change the reminders.");
+      setActionError(tr("Unable to change the reminders."));
     } finally {
       setIsChangingReminders(false);
     }
@@ -444,9 +451,9 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(payload?.error ?? "Unable to copy this envelope.");
+      setActionError(payload?.error ?? tr("Unable to copy this envelope."));
     } catch {
-      setActionError("Unable to copy this envelope.");
+      setActionError(tr("Unable to copy this envelope."));
     } finally {
       setIsCopyingDraft(false);
     }
@@ -466,7 +473,7 @@ export function EnvelopeDetailShell({
       } | null;
 
       if (!response.ok) {
-        setActionError(payload?.error ?? "Unable to delete this draft.");
+        setActionError(payload?.error ?? tr("Unable to delete this draft."));
         return;
       }
 
@@ -492,7 +499,7 @@ export function EnvelopeDetailShell({
 
       if (!response.ok) {
         setActionError(
-          payload?.error ?? "Unable to schedule this envelope's deletion.",
+          payload?.error ?? tr("Unable to schedule this envelope's deletion."),
         );
         return;
       }
@@ -502,7 +509,9 @@ export function EnvelopeDetailShell({
     } catch {
       // The request may or may not have reached the server.
       setActionError(
-        "Could not reach the server. Reload the page to see whether the deletion was scheduled.",
+        tr(
+          "Could not reach the server. Reload the page to see whether the deletion was scheduled.",
+        ),
       );
     } finally {
       setIsDeletingFinished(false);
@@ -522,14 +531,16 @@ export function EnvelopeDetailShell({
       } | null;
 
       if (!response.ok) {
-        setActionError(payload?.error ?? "Unable to cancel this deletion.");
+        setActionError(payload?.error ?? tr("Unable to cancel this deletion."));
         return;
       }
 
       window.location.reload();
     } catch {
       setActionError(
-        "Could not reach the server. Reload the page to see whether the deletion was cancelled.",
+        tr(
+          "Could not reach the server. Reload the page to see whether the deletion was cancelled.",
+        ),
       );
     } finally {
       setIsCancellingDeletion(false);
@@ -564,7 +575,7 @@ export function EnvelopeDetailShell({
         return;
       }
 
-      setActionError(payload?.error ?? "Unable to void this envelope.");
+      setActionError(payload?.error ?? tr("Unable to void this envelope."));
     } finally {
       setIsVoidingEnvelope(false);
     }
@@ -590,7 +601,9 @@ export function EnvelopeDetailShell({
           <div className="flex min-w-0 items-center gap-5">
             {documentUrl ? (
               <a
-                aria-label={`View ${activeRecord.title} (opens in a new tab)`}
+                aria-label={tr("View {title} (opens in a new tab)", {
+                  title: activeRecord.title,
+                })}
                 className="hidden h-28 shrink-0 items-center justify-center rounded-2xl bg-(--surface) px-4 py-3 outline-none transition hover:bg-(--surface-strong) focus-visible:ring-3 focus-visible:ring-ring/50 sm:flex"
                 href={documentUrl}
                 rel="noopener noreferrer"
@@ -627,14 +640,16 @@ export function EnvelopeDetailShell({
                       : statusPillClasses[activeRecord.status]
                   }`}
                 >
-                  {isExpired ? "Expired" : statusLabelMap[activeRecord.status]}
+                  {isExpired
+                    ? tr("Expired")
+                    : statusLabelMap[activeRecord.status]}
                 </span>
                 <p className="text-sm text-(--secondary)">
-                  Created {activeRecord.createdAtLabel}
+                  {tr("Created")} {activeRecord.createdAtLabel}
                 </p>
                 {ownerLabel ? (
                   <p className="text-sm text-(--secondary)">
-                    Sent by {ownerLabel}
+                    {tr("Sent by")} {ownerLabel}
                   </p>
                 ) : null}
                 {record.signatureTypeLabel ? (
@@ -654,7 +669,7 @@ export function EnvelopeDetailShell({
                   className="size-[1.125rem]"
                   strokeWidth={2.2}
                 />
-                View document
+                {tr("View document")}
               </ShellButton>
             ) : null}
 
@@ -664,10 +679,10 @@ export function EnvelopeDetailShell({
                   onClick={() => setActiveModal("delete-draft")}
                   variant="secondary"
                 >
-                  Delete draft
+                  {tr("Delete draft")}
                 </ShellButton>
                 <ShellButton href={`/envelopes/${envelopeId}/prepare`}>
-                  Continue editing
+                  {tr("Continue editing")}
                 </ShellButton>
               </>
             ) : null}
@@ -678,14 +693,14 @@ export function EnvelopeDetailShell({
                   onClick={() => setActiveModal("void-envelope")}
                   variant="secondary"
                 >
-                  Void envelope
+                  {tr("Void envelope")}
                 </ShellButton>
                 <ShellButton
                   disabled={!activeSigner || reminderLimited}
                   loading={isSendingReminder}
                   onClick={handleSendReminder}
                 >
-                  Send reminder
+                  {tr("Send reminder")}
                 </ShellButton>
               </>
             ) : null}
@@ -696,7 +711,7 @@ export function EnvelopeDetailShell({
                   onClick={() => handleDownload("evidence")}
                   variant="secondary"
                 >
-                  Download certificate
+                  {tr("Download certificate")}
                 </ShellButton>
                 <ShellButton onClick={() => handleDownload("signed")}>
                   <DownloadIcon
@@ -704,7 +719,7 @@ export function EnvelopeDetailShell({
                     className="size-[1.125rem]"
                     strokeWidth={2.2}
                   />
-                  Download signed PDF
+                  {tr("Download signed PDF")}
                 </ShellButton>
               </>
             ) : null}
@@ -715,7 +730,7 @@ export function EnvelopeDetailShell({
                 onClick={() => handleDownload("evidence")}
                 variant="secondary"
               >
-                Download certificate
+                {tr("Download certificate")}
               </ShellButton>
             ) : null}
 
@@ -729,7 +744,7 @@ export function EnvelopeDetailShell({
                     }}
                     variant="secondary"
                   >
-                    Copy to new draft
+                    {tr("Copy to new draft")}
                   </ShellButton>
                 ) : null}
                 <ShellButton
@@ -742,7 +757,7 @@ export function EnvelopeDetailShell({
                   }
                   variant="secondary"
                 >
-                  Export audit trail
+                  {tr("Export audit trail")}
                 </ShellButton>
               </>
             ) : null}
@@ -755,7 +770,7 @@ export function EnvelopeDetailShell({
                 }}
                 variant="secondary"
               >
-                Cancel deletion
+                {tr("Cancel deletion")}
               </ShellButton>
             ) : null}
 
@@ -771,7 +786,7 @@ export function EnvelopeDetailShell({
                 }}
                 variant="secondary"
               >
-                Delete envelope
+                {tr("Delete envelope")}
               </ShellButton>
             ) : null}
           </div>
@@ -783,16 +798,20 @@ export function EnvelopeDetailShell({
             role="status"
           >
             <p className="font-semibold">
-              Scheduled to be deleted on {scheduledDeletion.deleteOnLabel}
+              {tr("Scheduled to be deleted on")}{" "}
+              {scheduledDeletion.deleteOnLabel}
             </p>
             <p className="text-(--secondary)">
               {canDeleteFinished
                 ? `${scheduledDeletion.requestedByEmail} asked for it. Any administrator can cancel until then.`
-                : `An administrator (${scheduledDeletion.requestedByEmail}) asked for it. Download the signed PDF and the certificate before then if you need to keep them.`}
+                : tr(
+                    "An administrator ({requestedByEmail}) asked for it. Download the signed PDF and the certificate before then if you need to keep them.",
+                    { requestedByEmail: scheduledDeletion.requestedByEmail },
+                  )}
             </p>
             {scheduledDeletion.reason ? (
               <p className="text-(--secondary)">
-                Reason: {scheduledDeletion.reason}
+                {tr("Reason:")} {scheduledDeletion.reason}
               </p>
             ) : null}
           </div>
@@ -826,7 +845,7 @@ export function EnvelopeDetailShell({
                 }}
                 type="button"
               >
-                {isExpired ? "Set a new deadline" : "Change deadline"}
+                {isExpired ? tr("Set a new deadline") : tr("Change deadline")}
               </button>
             ) : null}
           </div>
@@ -846,7 +865,7 @@ export function EnvelopeDetailShell({
                 }}
                 type="button"
               >
-                Change reminders
+                {tr("Change reminders")}
               </button>
             ) : null}
           </div>
@@ -859,12 +878,15 @@ export function EnvelopeDetailShell({
             }`}
             role="status"
           >
-            <p>Saved as the template &ldquo;{savedTemplateName}&rdquo;.</p>
+            <p>
+              {tr("Saved as the template “")}
+              {savedTemplateName}&rdquo;.
+            </p>
             <Link
               className="shrink-0 underline underline-offset-4"
               href="/templates"
             >
-              View templates
+              {tr("View templates")}
             </Link>
           </div>
         ) : isOwnEnvelope && activeRecord.signers.length > 0 ? (
@@ -874,8 +896,9 @@ export function EnvelopeDetailShell({
             }`}
           >
             <p className="text-sm leading-6 text-(--secondary)">
-              Send this kind of document often? Keep its fields and signing
-              order as a template.
+              {tr(
+                "Send this kind of document often? Keep its fields and signing order as a template.",
+              )}
             </p>
             <button
               className="btn-quiet shrink-0"
@@ -885,7 +908,7 @@ export function EnvelopeDetailShell({
               }}
               type="button"
             >
-              Save as template
+              {tr("Save as template")}
             </button>
           </div>
         ) : null}
@@ -904,9 +927,11 @@ export function EnvelopeDetailShell({
       >
         <article className="panel p-5 sm:p-7">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-extrabold text-(--fg)">Signers</h2>
+            <h2 className="text-lg font-extrabold text-(--fg)">
+              {tr("Signers")}
+            </h2>
             <span className="pill pill-neutral">
-              {activeRecord.signers.length} total
+              {activeRecord.signers.length} {tr("total")}
             </span>
           </div>
 
@@ -954,10 +979,10 @@ export function EnvelopeDetailShell({
                             />
                             {signer.role === "approver" &&
                             signer.status === "signed"
-                              ? "Approved"
+                              ? tr("Approved")
                               : signer.role === "approver" &&
                                   signer.status === "declined"
-                                ? "Rejected"
+                                ? tr("Rejected")
                                 : signerStatusLabelMap[signer.status]}
                           </span>
                           {signer.statusDateLabel ? (
@@ -984,7 +1009,7 @@ export function EnvelopeDetailShell({
                                 className="size-3.5"
                                 strokeWidth={2.4}
                               />
-                              Change
+                              {tr("Change")}
                             </button>
                           ) : null}
                         </div>
@@ -1003,7 +1028,7 @@ export function EnvelopeDetailShell({
           {record.copyRecipients && record.copyRecipients.length > 0 ? (
             <div className="mt-6">
               <h3 className="text-[0.9375rem] font-extrabold text-(--fg)">
-                Receives a copy
+                {tr("Receives a copy")}
               </h3>
               <p className="mt-1 text-sm leading-6 text-(--secondary)">
                 {describeCopyRecipientDelivery(activeRecord.status)}
@@ -1026,9 +1051,11 @@ export function EnvelopeDetailShell({
 
         <article className="panel p-5 sm:p-7">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-extrabold text-(--fg)">Timeline</h2>
+            <h2 className="text-lg font-extrabold text-(--fg)">
+              {tr("Timeline")}
+            </h2>
             <span className="pill pill-neutral">
-              {activeRecord.timeline.length} events
+              {activeRecord.timeline.length} {tr("events")}
             </span>
           </div>
 
@@ -1122,41 +1149,51 @@ export function EnvelopeDetailShell({
 
       {activeModal === "delete-draft" ? (
         <ConfirmationDialog
-          confirmLabel="Delete draft"
+          confirmLabel={tr("Delete draft")}
           description={[
-            "This draft has not been sent yet.",
-            "Deleting it will permanently remove the draft and its placed fields.",
+            tr("This draft has not been sent yet."),
+            tr(
+              "Deleting it will permanently remove the draft and its placed fields.",
+            ),
           ]}
           errorMessage={actionError}
           onCancel={() => setActiveModal(null)}
           onConfirm={handleConfirmDeleteDraft}
           processing={isDeletingDraft}
-          title="Delete this draft?"
+          title={tr("Delete this draft?")}
         />
       ) : null}
 
       {activeModal === "delete-finished" ? (
         <ConfirmationDialog
           confirmDisabled={record.part11 && deleteReason.trim().length === 0}
-          confirmLabel="Schedule deletion"
+          confirmLabel={tr("Schedule deletion")}
           description={[
-            "The envelope, its signed PDF, its certificate and its audit trail will be deleted for good in 14 days. Download links already sent to signers will stop working then.",
+            tr(
+              "The envelope, its signed PDF, its certificate and its audit trail will be deleted for good in 14 days. Download links already sent to signers will stop working then.",
+            ),
             ...(isOwnEnvelope
               ? []
               : [
-                  "Its sender is emailed now, with a link to download what they need to keep.",
+                  tr(
+                    "Its sender is emailed now, with a link to download what they need to keep.",
+                  ),
                 ]),
-            "Until then any administrator can cancel. The install's audit log records the request, and the deletion with the document's fingerprints.",
+            tr(
+              "Until then any administrator can cancel. The install's audit log records the request, and the deletion with the document's fingerprints.",
+            ),
           ]}
           errorMessage={actionError}
           onCancel={() => setActiveModal(null)}
           onConfirm={handleConfirmDeleteFinished}
           processing={isDeletingFinished}
-          title="Schedule this envelope for deletion?"
+          title={tr("Schedule this envelope for deletion?")}
         >
           <label className="grid gap-2 text-sm">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              {record.part11 ? "Reason (required)" : "Reason (optional)"}
+              {record.part11
+                ? tr("Reason (required)")
+                : tr("Reason (optional)")}
             </span>
             <Textarea
               disabled={isDeletingFinished}
@@ -1166,7 +1203,7 @@ export function EnvelopeDetailShell({
               value={deleteReason}
             />
             <span className="text-xs leading-5 text-(--tertiary)">
-              Kept in the install&apos;s audit log.
+              {tr("Kept in the install's audit log.")}
             </span>
           </label>
         </ConfirmationDialog>
@@ -1174,41 +1211,47 @@ export function EnvelopeDetailShell({
 
       {activeModal === "cancel-deletion" ? (
         <ConfirmationDialog
-          confirmLabel="Cancel deletion"
+          confirmLabel={tr("Cancel deletion")}
           description={[
-            "The envelope stays as it is and will not be deleted.",
+            tr("The envelope stays as it is and will not be deleted."),
             ...(isOwnEnvelope
               ? []
               : [
-                  "If its sender was told it would be deleted, they are told it will not.",
+                  tr(
+                    "If its sender was told it would be deleted, they are told it will not.",
+                  ),
                 ]),
           ]}
           errorMessage={actionError}
           onCancel={() => setActiveModal(null)}
           onConfirm={handleConfirmCancelDeletion}
           processing={isCancellingDeletion}
-          title="Cancel this deletion?"
+          title={tr("Cancel this deletion?")}
         />
       ) : null}
 
       {activeModal === "void-envelope" ? (
         <ConfirmationDialog
-          confirmLabel="Void envelope"
+          confirmLabel={tr("Void envelope")}
           description={[
-            "This will cancel the signing process.",
-            "Signers who were sent the envelope, including those who already signed, will be told it was voided.",
-            "This action cannot be undone.",
+            tr("This will cancel the signing process."),
+            tr(
+              "Signers who were sent the envelope, including those who already signed, will be told it was voided.",
+            ),
+            tr("This action cannot be undone."),
           ]}
           confirmDisabled={record.part11 && voidReason.trim().length === 0}
           errorMessage={actionError}
           onCancel={() => setActiveModal(null)}
           onConfirm={handleConfirmVoidEnvelope}
           processing={isVoidingEnvelope}
-          title="Void this envelope?"
+          title={tr("Void this envelope?")}
         >
           <label className="grid gap-2 text-sm">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              {record.part11 ? "Reason (required)" : "Reason (optional)"}
+              {record.part11
+                ? tr("Reason (required)")
+                : tr("Reason (optional)")}
             </span>
             <Textarea
               disabled={isVoidingEnvelope}
@@ -1218,7 +1261,7 @@ export function EnvelopeDetailShell({
               value={voidReason}
             />
             <span className="text-xs leading-5 text-(--tertiary)">
-              Kept in the envelope&apos;s audit trail.
+              {tr("Kept in the envelope's audit trail.")}
             </span>
           </label>
         </ConfirmationDialog>
@@ -1252,19 +1295,22 @@ function CopyDraftDialog({
       <DialogContent className="max-w-md sm:p-8" showCloseButton={false}>
         <div className="space-y-4">
           <DialogHeader className="space-y-3">
-            <DialogTitle>Copy to a new draft</DialogTitle>
+            <DialogTitle>{tr("Copy to a new draft")}</DialogTitle>
             <DialogDescription asChild>
               <div className="space-y-2 text-sm leading-6 text-(--secondary)">
                 <p>
-                  This starts a new draft with the same document, the same
-                  people and the same fields. Nothing that was filled in is
-                  copied.
+                  {tr(
+                    "This starts a new draft with the same document, the same people and the same fields. Nothing that was filled in is copied.",
+                  )}
                 </p>
                 <p>
-                  Access codes are not copied: they are stored hashed, so they
-                  cannot be brought across. You can set new ones before sending.
+                  {tr(
+                    "Access codes are not copied: they are stored hashed, so they cannot be brought across. You can set new ones before sending.",
+                  )}
                 </p>
-                <p>Nobody is emailed, and this envelope is left as it is.</p>
+                <p>
+                  {tr("Nobody is emailed, and this envelope is left as it is.")}
+                </p>
               </div>
             </DialogDescription>
           </DialogHeader>
@@ -1281,10 +1327,10 @@ function CopyDraftDialog({
               onClick={onCancel}
               variant="secondary"
             >
-              Cancel
+              {tr("Cancel")}
             </ShellButton>
             <ShellButton loading={processing} onClick={onConfirm}>
-              {processing ? "Copying..." : "Copy to new draft"}
+              {processing ? tr("Copying...") : tr("Copy to new draft")}
             </ShellButton>
           </div>
         </div>
@@ -1325,7 +1371,7 @@ function DeadlineDialog({
         <div className="space-y-4">
           <DialogHeader className="space-y-3">
             <DialogTitle>
-              {expired ? "Set a new deadline" : "Change the deadline"}
+              {expired ? tr("Set a new deadline") : tr("Change the deadline")}
             </DialogTitle>
             <DialogDescription asChild>
               <div className="space-y-2 text-sm leading-6 text-(--secondary)">
@@ -1336,7 +1382,7 @@ function DeadlineDialog({
 
           <label className="grid gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Signing deadline
+              {tr("Signing deadline")}
             </span>
             <select
               autoFocus
@@ -1347,7 +1393,7 @@ function DeadlineDialog({
             >
               {ENVELOPE_DEADLINE_DAY_OPTIONS.map((option) => (
                 <option key={option} value={option}>
-                  {option} days from now
+                  {option} {tr("days from now")}
                 </option>
               ))}
             </select>
@@ -1365,10 +1411,10 @@ function DeadlineDialog({
               onClick={onCancel}
               variant="secondary"
             >
-              Cancel
+              {tr("Cancel")}
             </ShellButton>
             <ShellButton loading={processing} onClick={() => onConfirm(days)}>
-              {processing ? "Saving..." : "Save deadline"}
+              {processing ? tr("Saving...") : tr("Save deadline")}
             </ShellButton>
           </div>
         </div>
@@ -1415,13 +1461,13 @@ function RemindersDialog({
       <DialogContent className="max-w-md sm:p-8" showCloseButton={false}>
         <div className="space-y-4">
           <DialogHeader className="space-y-3">
-            <DialogTitle>Automatic reminders</DialogTitle>
+            <DialogTitle>{tr("Automatic reminders")}</DialogTitle>
             <DialogDescription asChild>
               <div className="space-y-2 text-sm leading-6 text-(--secondary)">
                 <p>
-                  A reminder goes to the signer whose turn it is when they have
-                  not heard from you for this long. Reminders stop once everyone
-                  has signed or the deadline passes.
+                  {tr(
+                    "A reminder goes to the signer whose turn it is when they have not heard from you for this long. Reminders stop once everyone has signed or the deadline passes.",
+                  )}
                 </p>
               </div>
             </DialogDescription>
@@ -1429,7 +1475,7 @@ function RemindersDialog({
 
           <label className="grid gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Send a reminder
+              {tr("Send a reminder")}
             </span>
             <select
               autoFocus
@@ -1465,13 +1511,13 @@ function RemindersDialog({
               onClick={onCancel}
               variant="secondary"
             >
-              Cancel
+              {tr("Cancel")}
             </ShellButton>
             <ShellButton
               loading={processing}
               onClick={() => onConfirm(intervalDays)}
             >
-              {processing ? "Saving..." : "Save reminders"}
+              {processing ? tr("Saving...") : tr("Save reminders")}
             </ShellButton>
           </div>
         </div>
@@ -1512,13 +1558,13 @@ function CorrectSignerDialog({
       <DialogContent className="max-w-md sm:p-8" showCloseButton={false}>
         <div className="space-y-4">
           <DialogHeader className="space-y-3">
-            <DialogTitle>Correct this signer</DialogTitle>
+            <DialogTitle>{tr("Correct this signer")}</DialogTitle>
             <DialogDescription asChild>
               <div className="space-y-2 text-sm leading-6 text-(--secondary)">
                 <p>
-                  The signing link already sent to this person will stop
-                  working. If it is their turn, a new invitation goes to the
-                  corrected address.
+                  {tr(
+                    "The signing link already sent to this person will stop working. If it is their turn, a new invitation goes to the corrected address.",
+                  )}
                 </p>
               </div>
             </DialogDescription>
@@ -1526,7 +1572,7 @@ function CorrectSignerDialog({
 
           <label className="grid gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Name
+              {tr("Name")}
             </span>
             <input
               autoFocus
@@ -1539,7 +1585,7 @@ function CorrectSignerDialog({
 
           <label className="grid gap-1.5">
             <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-              Email
+              {tr("Email")}
             </span>
             <input
               className="field-input"
@@ -1562,13 +1608,13 @@ function CorrectSignerDialog({
               onClick={onCancel}
               variant="secondary"
             >
-              Cancel
+              {tr("Cancel")}
             </ShellButton>
             <ShellButton
               loading={processing}
               onClick={() => onConfirm({ email: nextEmail, name: nextName })}
             >
-              {processing ? "Saving..." : "Save"}
+              {processing ? tr("Saving...") : tr("Save")}
             </ShellButton>
           </div>
         </div>
@@ -1636,7 +1682,7 @@ function ConfirmationDialog({
               onClick={onCancel}
               variant="secondary"
             >
-              Cancel
+              {tr("Cancel")}
             </ShellButton>
             <ShellButton
               disabled={confirmDisabled}

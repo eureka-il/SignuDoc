@@ -9,6 +9,7 @@ import { createEmailService, type EmailService } from "./services/email.ts";
 import { withUserEmailLegalFooter } from "./services/email-legal-footer.ts";
 import { RECIPIENT_DOWNLOAD_LINK_TTL_SECONDS } from "./types/domain.ts";
 import { escapeHtml } from "./utils/html.ts";
+import { tr } from "./i18n/index.ts";
 
 const TTL_DAYS = RECIPIENT_DOWNLOAD_LINK_TTL_SECONDS / (24 * 60 * 60);
 
@@ -25,16 +26,27 @@ export async function sendFreshDownloadLinks(
   return renewRecipientDownloadLinks(token, {
     database,
     async sendLinks({ envelope, evidenceUrl, signedUrl, signer }) {
-      const subject = `New download links for "${envelope.title}"`;
+      const subject = tr('New download links for "{title}"', {
+        title: envelope.title,
+      });
       const textBody = [
-        `Hi ${signer.name},`,
+        tr("Hi {name},", { name: signer.name }),
         "",
-        `Here are new download links for "${envelope.title}" in ${branding.productName}. They work for ${String(TTL_DAYS)} days.`,
+        tr(
+          'Here are new download links for "{title}" in {productName}. They work for {TTL_DAYS} days.',
+          {
+            title: envelope.title,
+            productName: branding.productName,
+            TTL_DAYS: String(TTL_DAYS),
+          },
+        ),
         "",
-        ...(signedUrl ? [`Signed PDF: ${signedUrl}`] : []),
-        `Certificate: ${evidenceUrl}`,
+        ...(signedUrl
+          ? [tr("Signed PDF: {signedUrl}", { signedUrl: signedUrl })]
+          : []),
+        tr("Certificate: {evidenceUrl}", { evidenceUrl: evidenceUrl }),
         "",
-        "Download and keep the files: they are your copy of the record.",
+        tr("Download and keep the files: they are your copy of the record."),
       ].join("\n");
       const htmlBody = [
         `<p>Hi ${escapeHtml(signer.name)},</p>`,

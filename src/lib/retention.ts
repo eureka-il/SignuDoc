@@ -18,6 +18,7 @@ import { createEmailService, type EmailService } from "./services/email.ts";
 import { recordSystemAuditEvent } from "./services/system-audit.ts";
 import { readStoredSettings } from "./settings.ts";
 import { type EnvSource, isHostedMode, resolveAppUrl } from "./utils/env.ts";
+import { tr } from "./i18n/index.ts";
 
 const DAY_IN_SECONDS = 24 * 60 * 60;
 export const STALE_DRAFT_RETENTION_DAYS = 30;
@@ -534,7 +535,10 @@ async function handOverFinishedEnvelopes(
 export class AccountPurgeDeferredError extends Error {
   constructor(userId: string) {
     super(
-      `Account ${userId} holds finished envelopes and no other user can keep them. Its purge is deferred until another administrator exists or the records are exported and deleted by hand.`,
+      tr(
+        "Account {userId} holds finished envelopes and no other user can keep them. Its purge is deferred until another administrator exists or the records are exported and deleted by hand.",
+        { userId: userId },
+      ),
     );
     this.name = "AccountPurgeDeferredError";
   }
@@ -952,11 +956,16 @@ async function warnBeforeRetentionDeletion(
       subject: `"${envelope.title}" will be deleted on ${formatDay(deleteOn)}`,
       template: "retention_notice",
       textBody: [
-        `Hello ${envelope.ownerName},`,
+        tr("Hello {ownerName},", { ownerName: envelope.ownerName }),
         "",
-        `Your organization keeps finished documents for a set time. "${envelope.title}" and its audit trail will be deleted on or after ${formatDay(deleteOn)}.`,
+        tr(
+          'Your organization keeps finished documents for a set time. "{title}" and its audit trail will be deleted on or after {value}.',
+          { title: envelope.title, value: formatDay(deleteOn) },
+        ),
         "",
-        "Download the signed PDF and the certificate now if you need to keep them.",
+        tr(
+          "Download the signed PDF and the certificate now if you need to keep them.",
+        ),
         ...(link ? ["", link] : []),
       ].join("\n"),
       to: envelope.ownerEmail,

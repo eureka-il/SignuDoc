@@ -14,6 +14,7 @@ import {
   type DbPool,
 } from "./db/connection.ts";
 import { recordSystemAuditEvent } from "./services/system-audit.ts";
+import { tr } from "./i18n/index.ts";
 
 // API keys for the public API. An administrator creates one in Settings,
 // sees it once, and from then on it acts as that administrator. Only a
@@ -200,7 +201,7 @@ export async function createApiKey(
     );
 
     if (!isAdminRow(owner)) {
-      throw new ApiKeyError("Only an administrator can do this.", 403);
+      throw new ApiKeyError(tr("Only an administrator can do this."), 403);
     }
 
     const active = await queryOne<{ count: number }>(
@@ -217,7 +218,10 @@ export async function createApiKey(
 
     if ((active?.count ?? 0) >= MAX_API_KEYS_PER_USER) {
       throw new ApiKeyError(
-        `You can have up to ${String(MAX_API_KEYS_PER_USER)} keys. Revoke one you no longer use first.`,
+        tr(
+          "You can have up to {MAX_API_KEYS_PER_USER} keys. Revoke one you no longer use first.",
+          { MAX_API_KEYS_PER_USER: String(MAX_API_KEYS_PER_USER) },
+        ),
         409,
       );
     }
@@ -346,7 +350,7 @@ export async function revokeApiKey(
     );
 
     if (!isAdminRow(owner)) {
-      throw new ApiKeyError("Only an administrator can do this.", 403);
+      throw new ApiKeyError(tr("Only an administrator can do this."), 403);
     }
 
     const key = await queryOne<{
@@ -366,7 +370,7 @@ export async function revokeApiKey(
     );
 
     if (!key) {
-      throw new ApiKeyError("That key no longer exists.", 404);
+      throw new ApiKeyError(tr("That key no longer exists."), 404);
     }
 
     if (key.revokedAt !== null) {
@@ -400,7 +404,7 @@ export async function revokeApiKey(
   const summary = await getApiKeySummary(keyId, database);
 
   if (!summary) {
-    throw new ApiKeyError("That key no longer exists.", 404);
+    throw new ApiKeyError(tr("That key no longer exists."), 404);
   }
 
   return summary;

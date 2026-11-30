@@ -13,13 +13,14 @@ import {
   readJsonObject,
   type AdminRouteWords,
 } from "@/lib/webhooks/admin-route";
+import { tr } from "@/lib/i18n";
 
 // The sites allowed to show signing pages in a frame (embedded signing).
 // Administrators only, not on hosted installs.
 
 const EMBEDDING_WORDS: AdminRouteWords = {
   failure: "Unexpected failure in an embedded signing settings request.",
-  hosted: "Embedded signing is for self-hosted installs.",
+  hosted: tr("Embedded signing is for self-hosted installs."),
 };
 
 function embeddingErrorResponse(error: unknown): Response {

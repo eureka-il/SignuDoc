@@ -4,12 +4,13 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import { ShellButton } from "@/components/shared/form-shell";
 import type { Team } from "@/lib/teams";
+import { tr } from "@/lib/i18n";
 
 // Teams, in Settings. Administrators only. People on a team see the
 // envelopes their teammates send, and can download them once finished;
 // only the sender changes an envelope. See src/lib/envelope-access.ts.
 
-const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
+const GENERIC_ERROR_MESSAGE = tr("Something went wrong. Please try again.");
 
 type TeamsResponse = { error?: string; teams?: Team[] } | null;
 
@@ -122,7 +123,7 @@ export function TeamsPanel() {
   }
 
   async function handleRename(team: Team) {
-    const name = window.prompt("New name for the team", team.name);
+    const name = window.prompt(tr("New name for the team"), team.name);
 
     if (name === null || name.trim() === team.name) {
       return;
@@ -136,7 +137,10 @@ export function TeamsPanel() {
   async function handleDelete(team: Team) {
     if (
       !window.confirm(
-        `Delete the team "${team.name}"? Its members keep their envelopes, but stop seeing each other's.`,
+        tr(
+          'Delete the team "{name}"? Its members keep their envelopes, but stop seeing each other\'s.',
+          { name: team.name },
+        ),
       )
     ) {
       return;
@@ -149,13 +153,12 @@ export function TeamsPanel() {
     <div className="space-y-5 border-t border-(--border) pt-8">
       <div className="space-y-2">
         <h3 className="text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
-          Teams
+          {tr("Teams")}
         </h3>
         <p className="max-w-2xl text-sm leading-6 text-(--secondary)">
-          People on a team see the envelopes their teammates send: who has
-          signed, the audit trail, and the signed PDF and certificate once it is
-          finished. Only the sender can change, remind or void an envelope, and
-          drafts stay private. Administrators see every sent envelope.
+          {tr(
+            "People on a team see the envelopes their teammates send: who has signed, the audit trail, and the signed PDF and certificate once it is finished. Only the sender can change, remind or void an envelope, and drafts stay private. Administrators see every sent envelope.",
+          )}
         </p>
       </div>
 
@@ -171,14 +174,14 @@ export function TeamsPanel() {
       >
         <label className="grid gap-1.5">
           <span className="text-[0.8125rem] font-semibold text-(--secondary)">
-            Team name
+            {tr("Team name")}
           </span>
           <input
             className="field-input"
             disabled={pending || loading}
             maxLength={80}
             onChange={(event) => setNewName(event.target.value)}
-            placeholder="Sales"
+            placeholder={tr("Sales")}
             type="text"
             value={newName}
           />
@@ -187,22 +190,24 @@ export function TeamsPanel() {
           disabled={pending || loading || newName.trim().length === 0}
           type="submit"
         >
-          Add team
+          {tr("Add team")}
         </ShellButton>
       </form>
 
       {teams === null && !error ? (
-        <p className="text-sm text-(--secondary)">Loading teams...</p>
+        <p className="text-sm text-(--secondary)">{tr("Loading teams...")}</p>
       ) : null}
 
       {teams && teams.length === 0 ? (
         <p className="text-sm text-(--secondary)">
-          No teams yet. Without one, each person sees only their own envelopes.
+          {tr(
+            "No teams yet. Without one, each person sees only their own envelopes.",
+          )}
         </p>
       ) : null}
 
       {teams && teams.length > 0 ? (
-        <ul aria-label="Teams" className="space-y-3">
+        <ul aria-label={tr("Teams")} className="space-y-3">
           {teams.map((team) => (
             <li className="well space-y-3 p-4" key={team.id}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -218,7 +223,7 @@ export function TeamsPanel() {
                     onClick={() => void handleRename(team)}
                     type="button"
                   >
-                    Rename
+                    {tr("Rename")}
                   </button>
                   <button
                     className="btn-quiet btn-quiet-danger"
@@ -226,14 +231,14 @@ export function TeamsPanel() {
                     onClick={() => void handleDelete(team)}
                     type="button"
                   >
-                    Delete
+                    {tr("Delete")}
                   </button>
                 </div>
               </div>
 
               {team.members.length > 0 ? (
                 <ul
-                  aria-label={`Members of ${team.name}`}
+                  aria-label={tr("Members of {name}", { name: team.name })}
                   className="space-y-2"
                 >
                   {team.members.map((member) => (
@@ -248,7 +253,10 @@ export function TeamsPanel() {
                         </span>
                       </span>
                       <button
-                        aria-label={`Remove ${member.email} from ${team.name}`}
+                        aria-label={tr("Remove {email} from {name}", {
+                          email: member.email,
+                          name: team.name,
+                        })}
                         className="btn-quiet btn-quiet-danger shrink-0"
                         disabled={pending}
                         onClick={() =>
@@ -259,13 +267,15 @@ export function TeamsPanel() {
                         }
                         type="button"
                       >
-                        Remove
+                        {tr("Remove")}
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-(--secondary)">No members yet.</p>
+                <p className="text-sm text-(--secondary)">
+                  {tr("No members yet.")}
+                </p>
               )}
 
               <form
@@ -273,7 +283,9 @@ export function TeamsPanel() {
                 onSubmit={(event) => void handleAddMember(event, team)}
               >
                 <input
-                  aria-label={`Email of someone to add to ${team.name}`}
+                  aria-label={tr("Email of someone to add to {name}", {
+                    name: team.name,
+                  })}
                   className="field-input sm:max-w-xs"
                   disabled={pending}
                   onChange={(event) =>
@@ -293,7 +305,7 @@ export function TeamsPanel() {
                   }
                   type="submit"
                 >
-                  Add member
+                  {tr("Add member")}
                 </button>
               </form>
             </li>

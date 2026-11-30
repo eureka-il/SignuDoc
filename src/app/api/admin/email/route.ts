@@ -15,6 +15,7 @@ import {
   buildRateLimitKey,
 } from "@/lib/security/route-controls";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 // Email setup for the Organization tab in Settings: whether email works,
 // and the steps an administrator can take from the app when it does not.
@@ -33,7 +34,7 @@ function failure(request: Request, error: unknown, userId: string) {
   });
 
   return NextResponse.json(
-    { error: "Email setup could not be checked. Please try again." },
+    { error: tr("Email setup could not be checked. Please try again.") },
     { status: 500 },
   );
 }
@@ -76,7 +77,7 @@ export async function POST(request: Request) {
   const parsed = actionSchema.safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
-    return NextResponse.json({ error: "Unknown action." }, { status: 400 });
+    return NextResponse.json({ error: tr("Unknown action.") }, { status: 400 });
   }
 
   try {

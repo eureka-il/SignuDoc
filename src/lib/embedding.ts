@@ -11,6 +11,7 @@ import { issueSigningLink } from "./services/signing-links.ts";
 import { recordSystemAuditEvent } from "./services/system-audit.ts";
 import type { EnvSource } from "./utils/env.ts";
 import { parseEmbedOrigin } from "./embed-origin.ts";
+import { tr } from "./i18n/index.ts";
 
 export { httpEmbedOriginsAllowed, parseEmbedOrigin } from "./embed-origin.ts";
 
@@ -102,7 +103,7 @@ async function requireAdmin(actor: Actor, tx: DbExecutor) {
   );
 
   if (row?.role !== "admin") {
-    throw new EmbeddingError("Only an administrator can do this.", 403);
+    throw new EmbeddingError(tr("Only an administrator can do this."), 403);
   }
 }
 
@@ -115,7 +116,9 @@ export async function addEmbedOrigin(
 
   if (!origin) {
     throw new EmbeddingError(
-      "Enter one site as https:// and its address, such as https://app.example.com, with no path.",
+      tr(
+        "Enter one site as https:// and its address, such as https://app.example.com, with no path.",
+      ),
       400,
     );
   }
@@ -136,7 +139,10 @@ export async function addEmbedOrigin(
 
     if ((count?.count ?? 0) >= MAX_EMBED_ORIGINS) {
       throw new EmbeddingError(
-        `Up to ${String(MAX_EMBED_ORIGINS)} sites can be allowed. Remove one first.`,
+        tr(
+          "Up to {MAX_EMBED_ORIGINS} sites can be allowed. Remove one first.",
+          { MAX_EMBED_ORIGINS: String(MAX_EMBED_ORIGINS) },
+        ),
         409,
       );
     }
@@ -182,7 +188,7 @@ export async function removeEmbedOrigin(
     );
 
     if ((removed.rowCount ?? 0) === 0) {
-      throw new EmbeddingError("That site is not on the list.", 404);
+      throw new EmbeddingError(tr("That site is not on the list."), 404);
     }
 
     // Links already made for the site stop working at once, opened or
@@ -289,12 +295,14 @@ export async function issueEmbedLink(
     );
 
     if (!envelope) {
-      throw new EmbeddingError("Envelope not found.", 404);
+      throw new EmbeddingError(tr("Envelope not found."), 404);
     }
 
     if (envelope.delivery !== "embedded") {
       throw new EmbeddingError(
-        'This envelope\'s signers get their links by email. Send it with delivery "embedded" to sign it in your app.',
+        tr(
+          'This envelope\'s signers get their links by email. Send it with delivery "embedded" to sign it in your app.',
+        ),
         409,
       );
     }
@@ -304,7 +312,7 @@ export async function issueEmbedLink(
       (envelope.expiresAt !== null && envelope.expiresAt <= now)
     ) {
       throw new EmbeddingError(
-        "This envelope is not out for signature any more.",
+        tr("This envelope is not out for signature any more."),
         409,
       );
     }
@@ -320,14 +328,14 @@ export async function issueEmbedLink(
     );
 
     if (!signer) {
-      throw new EmbeddingError("Signer not found.", 404);
+      throw new EmbeddingError(tr("Signer not found."), 404);
     }
 
     if (signer.status !== "notified") {
       throw new EmbeddingError(
         signer.status === "pending"
-          ? "It is not this signer's turn yet."
-          : "This signer has already finished.",
+          ? tr("It is not this signer's turn yet.")
+          : tr("This signer has already finished."),
         409,
       );
     }

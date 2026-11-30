@@ -9,6 +9,7 @@ import {
   listSystemAuditEvents,
   verifySystemAuditChain,
 } from "@/lib/services/system-audit";
+import { tr } from "@/lib/i18n";
 
 const noStore = { "cache-control": "private, no-store" };
 
@@ -72,7 +73,7 @@ export async function GET(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "The audit trail could not be read." },
+      { error: tr("The audit trail could not be read.") },
       { headers: noStore, status: 500 },
     );
   }

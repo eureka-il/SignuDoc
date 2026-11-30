@@ -12,6 +12,7 @@ import {
   type FocusableElement,
 } from "@/lib/dialog-focus";
 import { XIcon } from "lucide-react";
+import { tr } from "@/lib/i18n";
 
 type DialogReturnFocusContextValue = {
   isOpen: boolean;
@@ -160,7 +161,7 @@ function DialogContent({
               size="icon-sm"
             >
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{tr("Close")}</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -199,7 +200,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline">{tr("Close")}</Button>
         </DialogPrimitive.Close>
       )}
     </div>

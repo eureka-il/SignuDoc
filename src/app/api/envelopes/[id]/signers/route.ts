@@ -9,6 +9,7 @@ import {
 } from "@/lib/envelopes";
 import { logRouteError } from "@/lib/security/logging";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeSignersRouteContext = {
   params: Promise<{
@@ -44,7 +45,7 @@ export async function PUT(
       const issue = error.issues[0];
 
       return NextResponse.json(
-        { error: issue?.message ?? "Invalid signer update request." },
+        { error: issue?.message ?? tr("Invalid signer update request.") },
         { status: 400 },
       );
     }
@@ -65,7 +66,7 @@ export async function PUT(
     });
 
     return NextResponse.json(
-      { error: "Unable to update this draft signer list." },
+      { error: tr("Unable to update this draft signer list.") },
       { status: 500 },
     );
   }

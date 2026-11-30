@@ -13,6 +13,7 @@ import {
   getRequestUserAgent,
 } from "@/lib/security/request";
 import { resetTwoFactor, SignInSecurityError } from "@/lib/sign-in-security";
+import { tr } from "@/lib/i18n";
 
 type PersonRouteContext = {
   params: Promise<{
@@ -58,8 +59,9 @@ export async function DELETE(request: Request, context: PersonRouteContext) {
   if (id === session.user.id) {
     return NextResponse.json(
       {
-        error:
+        error: tr(
           "Turn off your own two-step sign-in under Settings, Two-step sign-in.",
+        ),
       },
       { headers: noStore, status: 409 },
     );
@@ -89,7 +91,7 @@ export async function DELETE(request: Request, context: PersonRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "That change could not be saved." },
+      { error: tr("That change could not be saved.") },
       { headers: noStore, status: 500 },
     );
   }

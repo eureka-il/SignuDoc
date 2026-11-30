@@ -17,6 +17,7 @@ import {
 } from "@/lib/settings";
 import { resolveSetupView } from "@/lib/setup";
 import { isHostedMode, resolveAppUrl } from "@/lib/utils/env";
+import { tr } from "@/lib/i18n";
 
 function readSiteHost(): string | null {
   try {
@@ -29,8 +30,8 @@ function readSiteHost(): string | null {
 }
 
 export const metadata: Metadata = {
-  description: "Create the administrator account for this site.",
-  title: "Set up",
+  description: tr("Create the administrator account for this site."),
+  title: tr("Set up"),
 };
 
 async function loadView(): Promise<{

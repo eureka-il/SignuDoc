@@ -12,6 +12,7 @@ import {
   DirectUploadRequestError,
 } from "@/lib/services/direct-upload";
 import { supportsDirectUploads } from "@/lib/services/storage";
+import { tr } from "@/lib/i18n";
 
 // Hands the browser a short-lived signed URL for sending one PDF straight to
 // Vercel Blob. Called by the Blob SDK from the upload page, never by hand.
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
 
   if (!supportsDirectUploads()) {
     return NextResponse.json(
-      { error: "Direct uploads are not available on this install." },
+      { error: tr("Direct uploads are not available on this install.") },
       { status: 404 },
     );
   }
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "Unable to start the upload." },
+      { error: tr("Unable to start the upload.") },
       { status: 500 },
     );
   }

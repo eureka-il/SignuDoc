@@ -4,6 +4,7 @@ import {
   nameSchema,
 } from "./schemas/common.ts";
 import { duplicateSignerEmailMessage } from "./schemas/signer.ts";
+import { tr } from "./i18n/index.ts";
 
 // CSV for sending one template to many people: a header that names the
 // template's signer roles, then one envelope per row. The parser is small
@@ -13,11 +14,13 @@ import { duplicateSignerEmailMessage } from "./schemas/signer.ts";
 /** Most envelopes one batch may send. Said on the form. */
 export const MAX_BULK_SEND_ROWS = 200;
 
-export const missingBulkSendColumnsMessage =
-  "This CSV needs a name and email column for each signer. For one signer, use name,email. For more than one, name the columns after each role, such as Tenant name,Tenant email.";
+export const missingBulkSendColumnsMessage = tr(
+  "This CSV needs a name and email column for each signer. For one signer, use name,email. For more than one, name the columns after each role, such as Tenant name,Tenant email.",
+);
 
-export const ambiguousBulkSendColumnsMessage =
-  "Two signers in this template have names that only differ in spacing, so their columns read the same. Write each signer's columns with the role name exactly as the template spells it, as in the example CSV.";
+export const ambiguousBulkSendColumnsMessage = tr(
+  "Two signers in this template have names that only differ in spacing, so their columns read the same. Write each signer's columns with the role name exactly as the template spells it, as in the example CSV.",
+);
 
 export const bulkSendCapMessage = `A batch can send at most ${String(MAX_BULK_SEND_ROWS)} envelopes.`;
 
@@ -135,8 +138,8 @@ export function copyRecipientPairError(
   }
 
   return hasName
-    ? "Enter the copy recipient's email, or clear the name."
-    : "Enter the copy recipient's name, or clear the email.";
+    ? tr("Enter the copy recipient's email, or clear the name.")
+    : tr("Enter the copy recipient's name, or clear the email.");
 }
 
 function quoteCsvCell(text: string): string {
@@ -283,7 +286,7 @@ export function exampleCsvForRoles(roleNames: readonly string[]): string {
 
   if (roleNames.length === 1) {
     return joinCsv(
-      [headers, ["Jane Smith", "jane@company.com", "NDA for Jane Smith"]],
+      [headers, [tr("Jane Smith"), "jane@company.com", "NDA for Jane Smith"]],
       quoteCsvCell,
     );
   }
@@ -349,7 +352,7 @@ export function parseBulkSendCsv(
   const dataRows = table.slice(1);
 
   if (dataRows.length === 0) {
-    return { error: "Add at least one person.", rows: [] };
+    return { error: tr("Add at least one person."), rows: [] };
   }
 
   const rows = dataRows.map((cells, index) => {
@@ -370,7 +373,9 @@ export function parseBulkSendCsv(
 }
 
 function duplicateRowMessage(rowNumber: number): string {
-  return `This row is the same as row ${String(rowNumber)}.`;
+  return tr("This row is the same as row {rowNumber}.", {
+    rowNumber: String(rowNumber),
+  });
 }
 
 function signerEmailKey(signers: readonly BulkSendSigner[]): string {
@@ -410,23 +415,23 @@ function firstSignerProblem(
 
   for (const signer of signers) {
     if (signer.name.length === 0) {
-      return "Name is required.";
+      return tr("Name is required.");
     }
 
     const named = nameSchema.safeParse(signer.name);
 
     if (!named.success) {
-      return named.error.issues[0]?.message ?? "Name is required.";
+      return named.error.issues[0]?.message ?? tr("Name is required.");
     }
 
     if (signer.email.length === 0) {
-      return "Email is required.";
+      return tr("Email is required.");
     }
 
     const addressed = emailSchema.safeParse(signer.email);
 
     if (!addressed.success) {
-      return "Enter a valid email address.";
+      return tr("Enter a valid email address.");
     }
 
     const email = addressed.data.toLowerCase();
@@ -436,7 +441,7 @@ function firstSignerProblem(
     }
 
     if (copyRecipientEmails.has(email)) {
-      return "This address is already a signer or a copy recipient.";
+      return tr("This address is already a signer or a copy recipient.");
     }
 
     emails.add(email);
@@ -472,7 +477,7 @@ export function validateBulkSendRows(
       results.push(
         skipped(
           row,
-          title.error.issues[0]?.message ?? "Give the envelope a title.",
+          title.error.issues[0]?.message ?? tr("Give the envelope a title."),
         ),
       );
       continue;

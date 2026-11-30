@@ -5,12 +5,17 @@ import {
   readDatabasePassword,
   resolveDatabaseUrl as findDatabaseUrl,
 } from "../../../db/database-url.mjs";
+import { tr } from "../i18n/index.ts";
 
 export type EnvSource = Readonly<Record<string, string | undefined>>;
 
 export class MissingEnvError extends Error {
   constructor(variableName: string) {
-    super(`Missing required environment variable: ${variableName}`);
+    super(
+      tr("Missing required environment variable: {variableName}", {
+        variableName: variableName,
+      }),
+    );
     this.name = "MissingEnvError";
   }
 }

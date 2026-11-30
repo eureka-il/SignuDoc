@@ -27,6 +27,7 @@ import {
 } from "@/lib/services/storage";
 import { isPendingUploadKey } from "@/lib/services/storage-keys";
 import { MAX_REQUEST_BODY_BYTES } from "@/lib/types/domain";
+import { tr } from "@/lib/i18n";
 
 export async function POST(request: Request) {
   const sessionResult = await requireVerifiedSenderSession(request);
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "Unable to create the draft envelope." },
+      { error: tr("Unable to create the draft envelope.") },
       { status: 500 },
     );
   } finally {
@@ -112,7 +113,7 @@ type DraftRequest = {
   title: string;
 };
 
-function invalidRequest(message = "Invalid envelope request.") {
+function invalidRequest(message = tr("Invalid envelope request.")) {
   return NextResponse.json({ error: message }, { status: 400 });
 }
 
@@ -127,7 +128,7 @@ async function readFormRequest(
 
   if (declaredLength > MAX_REQUEST_BODY_BYTES) {
     return NextResponse.json(
-      { error: "This file exceeds the 20 MB limit." },
+      { error: tr("This file exceeds the 20 MB limit.") },
       { status: 413 },
     );
   }
@@ -136,7 +137,7 @@ async function readFormRequest(
 
   if (!formData) {
     return invalidRequest(
-      "The upload could not be read. Choose the PDF again and retry.",
+      tr("The upload could not be read. Choose the PDF again and retry."),
     );
   }
 
@@ -176,7 +177,9 @@ async function readDirectUploadRequest(
   userId: string,
 ): Promise<DraftRequest | Response> {
   if (!supportsDirectUploads()) {
-    return invalidRequest("Direct uploads are not available on this install.");
+    return invalidRequest(
+      tr("Direct uploads are not available on this install."),
+    );
   }
 
   const parsedRequest = directUploadRequestSchema.safeParse(
@@ -196,7 +199,7 @@ async function readDirectUploadRequest(
   // Checked here as well as on read, so that nothing outside the user's
   // own pending folder can ever be handed to cleanUp.
   if (!isPendingUploadKey(uploadKey, userId)) {
-    return invalidRequest("Invalid upload reference.");
+    return invalidRequest(tr("Invalid upload reference."));
   }
 
   // Created on first use, inside the caller's error handling.

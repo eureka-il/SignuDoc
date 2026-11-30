@@ -5,6 +5,7 @@ import { logSecurityEvent } from "../security/logging.ts";
 import { getSettings } from "../settings.ts";
 import { needsTwoFactorSetup } from "../sign-in-security.ts";
 import { getClientIpAddress, getRequestPathname } from "../security/request.ts";
+import { tr } from "../i18n/index.ts";
 
 export async function requireVerifiedSenderSession(request: Request) {
   const session = await getAuthSessionFromHeaders(request.headers);
@@ -16,7 +17,7 @@ export async function requireVerifiedSenderSession(request: Request) {
   if (session.user.emailVerified === true) {
     if (await needsTwoFactorSetup(await getSettings(), session.user)) {
       return NextResponse.json(
-        { error: "Set up two-step sign-in before continuing." },
+        { error: tr("Set up two-step sign-in before continuing.") },
         { status: 403 },
       );
     }
@@ -34,7 +35,7 @@ export async function requireVerifiedSenderSession(request: Request) {
 
   return NextResponse.json(
     {
-      error: "Verify your email address before continuing.",
+      error: tr("Verify your email address before continuing."),
     },
     { status: 403 },
   );

@@ -1,4 +1,4 @@
-import { LOCALE } from "./i18n/index.ts";
+import { LOCALE, tr } from "./i18n/index.ts";
 import {
   DEFAULT_ENVELOPE_DEADLINE_DAYS,
   MAX_ENVELOPE_DEADLINE_DAYS,
@@ -20,7 +20,9 @@ export class EnvelopeDeadlinePassedError extends Error {
 
   constructor(expiresAt: number) {
     super(
-      `This request expired on ${formatDeadline(expiresAt)}. Set a new deadline first.`,
+      tr("This request expired on {value}. Set a new deadline first.", {
+        value: formatDeadline(expiresAt),
+      }),
     );
     this.name = "EnvelopeDeadlinePassedError";
     this.expiresAt = expiresAt;

@@ -6,6 +6,7 @@ import type {
   VerifyFileKind,
   VerifyResult,
 } from "./verify-result.ts";
+import { tr } from "./i18n/index.ts";
 
 export type { VerifyEnvelopeStatus, VerifyFileKind, VerifyResult };
 
@@ -28,7 +29,7 @@ export const verifyRequestSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .regex(SHA256_PATTERN, "Expected a SHA-256 value."),
+    .regex(SHA256_PATTERN, tr("Expected a SHA-256 value.")),
 });
 
 type VerifyRow = {

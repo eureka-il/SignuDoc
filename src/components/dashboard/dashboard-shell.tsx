@@ -16,6 +16,7 @@ import {
 } from "@/components/dashboard/dashboard-documents-surface";
 import { DocumentThumbnail } from "@/components/shared/document-thumbnail";
 import { ShellButton } from "@/components/shared/form-shell";
+import { tr } from "@/lib/i18n";
 
 type DashboardShellProps = {
   envelopes?: readonly DashboardEnvelopeListItem[];
@@ -123,10 +124,10 @@ function EmptyInstallState() {
       data-animate-delay="1"
     >
       <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-(--fg)">
-        No envelopes yet
+        {tr("No envelopes yet")}
       </h2>
       <p className="mt-2 text-[0.9375rem] leading-6 text-(--secondary)">
-        Nobody in your organization has started an envelope.
+        {tr("Nobody in your organization has started an envelope.")}
       </p>
     </section>
   );
@@ -145,10 +146,10 @@ function EmptyDashboardState() {
         </span>
         <div className="space-y-2">
           <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-(--fg)">
-            No documents yet
+            {tr("No documents yet")}
           </h2>
           <p className="text-[0.9375rem] leading-6 text-(--secondary)">
-            Upload a PDF and send it for signatures in minutes.
+            {tr("Upload a PDF and send it for signatures in minutes.")}
           </p>
         </div>
         <ShellButton href="/envelopes/new">
@@ -157,7 +158,7 @@ function EmptyDashboardState() {
             className="size-[1.125rem]"
             strokeWidth={2.4}
           />
-          New envelope
+          {tr("New envelope")}
         </ShellButton>
       </div>
     </section>

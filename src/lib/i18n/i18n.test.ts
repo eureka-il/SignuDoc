@@ -47,3 +47,15 @@ test("the locale is Hebrew unless English is asked for", () => {
   assert.equal(resolveLocale(" EN "), "en");
   assert.equal(resolveLocale("fr"), "he");
 });
+
+test("HE_UI keeps the same {placeholders} as its English key", async () => {
+  const { HE_UI } = await import("./he-ui.ts");
+  const names = (s: string) =>
+    [...s.matchAll(/\{(\w+)\}/g)]
+      .map((m) => m[1])
+      .sort()
+      .join(",");
+  for (const [en, he] of Object.entries(HE_UI)) {
+    assert.equal(names(he), names(en), en);
+  }
+});

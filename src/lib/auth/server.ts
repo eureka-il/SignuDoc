@@ -49,6 +49,7 @@ import {
   SSO_PROVIDER_ID,
 } from "./sso.ts";
 import { recordSystemAuditEvent } from "../services/system-audit.ts";
+import { tr } from "../i18n/index.ts";
 
 type CreateAppAuthOptions = {
   database?: Pool;
@@ -105,12 +106,15 @@ function buildEmailVerificationMessage(input: {
 }) {
   const { productName } = input.branding;
   const textBody = [
-    `Hi ${input.name},`,
+    tr("Hi {name},", { name: input.name }),
     "",
-    `Verify your email address to finish setting up your ${productName} sender account:`,
+    tr(
+      "Verify your email address to finish setting up your {productName} sender account:",
+      { productName: productName },
+    ),
     input.url,
     "",
-    "If you didn't request this, you can ignore this email.",
+    tr("If you didn't request this, you can ignore this email."),
   ].join("\n");
   const htmlBody = [
     `<p>Hi ${escapeHtml(input.name)},</p>`,
@@ -128,7 +132,9 @@ function buildEmailVerificationMessage(input: {
 
   return {
     htmlBody: legalFooter.htmlBody,
-    subject: `Verify your ${productName} email`,
+    subject: tr("Verify your {productName} email", {
+      productName: productName,
+    }),
     template: "email_verification" as const,
     textBody: legalFooter.textBody,
   };
@@ -142,12 +148,15 @@ function buildChangeEmailConfirmationMessage(input: {
 }) {
   const { productName } = input.branding;
   const textBody = [
-    `Hi ${input.name},`,
+    tr("Hi {name},", { name: input.name }),
     "",
-    `Confirm that you want to change your ${productName} sender email to ${input.newEmail}:`,
+    tr(
+      "Confirm that you want to change your {productName} sender email to {newEmail}:",
+      { productName: productName, newEmail: input.newEmail },
+    ),
     input.url,
     "",
-    "If you didn't request this, you can ignore this email.",
+    tr("If you didn't request this, you can ignore this email."),
   ].join("\n");
   const htmlBody = [
     `<p>Hi ${escapeHtml(input.name)},</p>`,
@@ -165,7 +174,9 @@ function buildChangeEmailConfirmationMessage(input: {
 
   return {
     htmlBody: legalFooter.htmlBody,
-    subject: `Confirm your ${productName} email change`,
+    subject: tr("Confirm your {productName} email change", {
+      productName: productName,
+    }),
     template: "change_email_confirmation" as const,
     textBody: legalFooter.textBody,
   };
@@ -178,12 +189,14 @@ function buildPasswordResetMessage(input: {
 }) {
   const { productName } = input.branding;
   const textBody = [
-    `Hi ${input.name},`,
+    tr("Hi {name},", { name: input.name }),
     "",
-    `Use the link below to reset your ${productName} password:`,
+    tr("Use the link below to reset your {productName} password:", {
+      productName: productName,
+    }),
     input.url,
     "",
-    "If you didn't request this reset, you can ignore this email.",
+    tr("If you didn't request this reset, you can ignore this email."),
   ].join("\n");
   const htmlBody = [
     `<p>Hi ${escapeHtml(input.name)},</p>`,
@@ -201,7 +214,9 @@ function buildPasswordResetMessage(input: {
 
   return {
     htmlBody: legalFooter.htmlBody,
-    subject: `Reset your ${productName} password`,
+    subject: tr("Reset your {productName} password", {
+      productName: productName,
+    }),
     template: "password_reset" as const,
     textBody: legalFooter.textBody,
   };
@@ -329,8 +344,9 @@ export function createAppAuth({
     ...(isPasswordBreachCheckEnabled(env)
       ? [
           haveIBeenPwned({
-            customPasswordCompromisedMessage:
+            customPasswordCompromisedMessage: tr(
               "This password has appeared in a breach. Choose a different password.",
+            ),
           }),
         ]
       : []),
@@ -473,7 +489,10 @@ export function createAppAuth({
         ) {
           throw new APIError("FORBIDDEN", {
             code: "PASSWORD_SIGN_IN_OFF",
-            message: `Password sign-in is turned off here. Continue with ${sso.name} instead.`,
+            message: tr(
+              "Password sign-in is turned off here. Continue with {name} instead.",
+              { name: sso.name },
+            ),
           });
         }
 

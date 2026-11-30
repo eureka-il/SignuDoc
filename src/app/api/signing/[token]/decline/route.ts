@@ -21,6 +21,7 @@ import {
   getClientIpAddress,
   getRequestUserAgent,
 } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type SigningDeclineRouteContext = {
   params: Promise<{
@@ -72,7 +73,7 @@ export async function POST(
 
       return NextResponse.json(
         {
-          error: issue?.message ?? "Invalid decline request.",
+          error: issue?.message ?? tr("Invalid decline request."),
         },
         {
           headers: {
@@ -125,7 +126,7 @@ export async function POST(
 
     return NextResponse.json(
       {
-        error: "Unable to decline this document.",
+        error: tr("Unable to decline this document."),
       },
       {
         headers: {

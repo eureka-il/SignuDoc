@@ -17,6 +17,7 @@ import {
   getRequestPathname,
   getRequestUserAgent,
 } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 // A finished envelope's scheduled deletion. POST schedules it, DELETE
 // cancels it; only an administrator may do either. Drafts are deleted with
@@ -108,8 +109,8 @@ async function handle(
       {
         error:
           action === "cancel"
-            ? "Unable to cancel this deletion."
-            : "Unable to schedule this envelope's deletion.",
+            ? tr("Unable to cancel this deletion.")
+            : tr("Unable to schedule this envelope's deletion."),
       },
       { headers: NO_STORE, status: 500 },
     );

@@ -26,6 +26,7 @@ import { createEmailService } from "./services/email.ts";
 import { recordSystemAuditEvent } from "./services/system-audit.ts";
 import { getBranding } from "./settings.ts";
 import { isHostedMode, type EnvSource } from "./utils/env.ts";
+import { tr } from "./i18n/index.ts";
 
 type SenderAccountRow = {
   email: string;
@@ -115,15 +116,19 @@ function buildProfileValidationErrors(input: unknown) {
     const field = issue.path[0];
 
     if (field === "email") {
-      fieldErrors.email = "Enter a valid email address";
+      fieldErrors.email = tr("Enter a valid email address");
     }
 
     if (field === "fullName") {
-      fieldErrors.fullName = "Enter your full name";
+      fieldErrors.fullName = tr("Enter your full name");
     }
   }
 
-  throw new AccountMutationError("Invalid profile input.", 400, fieldErrors);
+  throw new AccountMutationError(
+    tr("Invalid profile input."),
+    400,
+    fieldErrors,
+  );
 }
 
 function normalizeEmail(email: string) {
@@ -139,17 +144,17 @@ export async function updateSenderProfile(
   const account = await getSenderAccountRow(userId, database);
 
   if (!account) {
-    throw new AccountMutationError("Account not found.", 404);
+    throw new AccountMutationError(tr("Account not found."), 404);
   }
 
   const normalizedEmail = normalizeEmail(normalizedInput.email);
 
   if (normalizeEmail(account.email) !== normalizedEmail) {
     throw new AccountMutationError(
-      "Use the verified email change flow to update your sender email.",
+      tr("Use the verified email change flow to update your sender email."),
       400,
       {
-        email: "Use the secure email change flow.",
+        email: tr("Use the secure email change flow."),
       },
     );
   }
@@ -170,7 +175,7 @@ export async function updateSenderProfile(
       throw new Error("Profile update affected an unexpected number of rows.");
     }
   } catch {
-    throw new AccountMutationError("Unable to update your profile.", 500);
+    throw new AccountMutationError(tr("Unable to update your profile."), 500);
   }
 
   return mapSenderProfile({
@@ -190,16 +195,20 @@ function buildClosureValidationError(
   }
 
   throw new AccountMutationError(
-    "Type the confirmation phrase to continue.",
+    tr("Type the confirmation phrase to continue."),
     400,
     {
-      confirmation: `Type "${accountClosureConfirmationPhrase}" to confirm.`,
+      confirmation: tr(
+        'Type "{accountClosureConfirmationPhrase}" to confirm.',
+        { accountClosureConfirmationPhrase: accountClosureConfirmationPhrase },
+      ),
     },
   );
 }
 
-export const LAST_ADMIN_CLOSURE_MESSAGE =
-  "You are the only administrator. Make someone else an administrator first, then close your account.";
+export const LAST_ADMIN_CLOSURE_MESSAGE = tr(
+  "You are the only administrator. Make someone else an administrator first, then close your account.",
+);
 
 /**
  * Why this account may not be closed, or null when it may: the last
@@ -289,7 +298,7 @@ export async function requestAccountClosure(
   const account = await getSenderAccountRow(userId, database);
 
   if (!account) {
-    throw new AccountMutationError("Account not found.", 404);
+    throw new AccountMutationError(tr("Account not found."), 404);
   }
 
   // Under the lock role changes take, so two administrators closing their
@@ -341,22 +350,32 @@ export async function requestAccountClosure(
 
       await emailService.send({
         replyTo: account.email,
-        subject: `Account closure request — ${account.name}`,
+        subject: tr("Account closure request — {name}", { name: account.name }),
         template: "account_closure_request",
         textBody: [
           `A sender requested account closure from the ${productName} settings page.`,
           "",
-          `Sender: ${account.name} <${account.email}>`,
-          `User ID: ${userId}`,
-          `Submitted at: ${submittedAt}`,
-          `Export window: ${ACCOUNT_CLOSURE_EXPORT_WINDOW_DAYS} days`,
-          `Export window ends: ${exportExpiresAt}`,
-          `Automatic purge eligible at: ${purgeAfterAt}`,
+          tr("Sender: {name} <{email}>", {
+            name: account.name,
+            email: account.email,
+          }),
+          tr("User ID: {userId}", { userId: userId }),
+          tr("Submitted at: {submittedAt}", { submittedAt: submittedAt }),
+          tr("Export window: {ACCOUNT_CLOSURE_EXPORT_WINDOW_DAYS} days", {
+            ACCOUNT_CLOSURE_EXPORT_WINDOW_DAYS:
+              ACCOUNT_CLOSURE_EXPORT_WINDOW_DAYS,
+          }),
+          tr("Export window ends: {exportExpiresAt}", {
+            exportExpiresAt: exportExpiresAt,
+          }),
+          tr("Automatic purge eligible at: {purgeAfterAt}", {
+            purgeAfterAt: purgeAfterAt,
+          }),
           "",
-          "Envelope counts:",
+          tr("Envelope counts:"),
           ...(await formatEnvelopeCounts(userId, database)),
           "",
-          "This request came through the guarded in-app danger-zone flow.",
+          tr("This request came through the guarded in-app danger-zone flow."),
         ].join("\n"),
         to: supportAddress,
       });

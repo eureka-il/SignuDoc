@@ -21,6 +21,7 @@ import {
   getClientIpAddress,
   getRequestUserAgent,
 } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type SigningSubmitRouteContext = {
   params: Promise<{
@@ -72,7 +73,7 @@ export async function POST(
 
       return NextResponse.json(
         {
-          error: issue?.message ?? "Invalid signing submission.",
+          error: issue?.message ?? tr("Invalid signing submission."),
         },
         {
           headers: {
@@ -125,7 +126,7 @@ export async function POST(
 
     return NextResponse.json(
       {
-        error: "Unable to finish signing.",
+        error: tr("Unable to finish signing."),
       },
       {
         headers: {

@@ -12,6 +12,7 @@ import {
   notAJsonObject,
   readJsonObject,
 } from "@/lib/webhooks/admin-route";
+import { tr } from "@/lib/i18n";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -45,8 +46,9 @@ export function PATCH(request: Request, context: RouteContext) {
       ) {
         return NextResponse.json(
           {
-            error:
+            error: tr(
               "Choose at least one event, keep the description to 200 characters, and set enabled to true or false.",
+            ),
           },
           { headers: noStore, status: 400 },
         );

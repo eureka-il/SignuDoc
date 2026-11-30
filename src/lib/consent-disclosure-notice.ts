@@ -1,3 +1,10 @@
+// LEGAL REVIEW NEEDED: the Hebrew wording of this notice (see
+// i18n/he-legal.ts) is a translation that no lawyer has approved. An Israeli
+// lawyer should approve it before it is used for business agreements; it
+// still describes the U.S. E-SIGN Act, not Israeli law.
+
+import { LOCALE, tr } from "./i18n/index.ts";
+
 // The notice an administrator agrees to before their own words replace the
 // standard disclosure signers read. Kept apart from
 // electronic-records-disclosure.ts, which runs only on the server, so the
@@ -9,26 +16,32 @@
  * words, and the site audit trail keeps the version with each agreement, so
  * change the version whenever the words change.
  */
-export const CUSTOM_DISCLOSURE_NOTICE_VERSION = "2026-11-20";
+export const CUSTOM_DISCLOSURE_NOTICE_VERSION =
+  LOCALE === "he" ? "2026-11-30-he" : "2026-11-20";
 
 export const CUSTOM_DISCLOSURE_NOTICE = {
-  title: "Before you change what signers agree to",
+  title: tr("Before you change what signers agree to"),
   paragraphs: [
     {
       lead: null,
-      text: "The standard text tells signers what the U.S. E-SIGN Act requires before a consumer agrees to sign electronically: that they can choose paper instead, how to get a paper copy, how to withdraw and what that means, and what device and software they need. If you remove or change any of this, your signers' electronic signatures and records may not be valid under E-SIGN or other laws where you or your signers are.",
+      text: tr(
+        "The standard text tells signers what the U.S. E-SIGN Act requires before a consumer agrees to sign electronically: that they can choose paper instead, how to get a paper copy, how to withdraw and what that means, and what device and software they need. If you remove or change any of this, your signers' electronic signatures and records may not be valid under E-SIGN or other laws where you or your signers are.",
+      ),
     },
     {
-      lead: "One more thing, from us to you:",
-      text: "we're software folks, not lawyers. Nothing in SignuDoc, including the standard text we include for your signers, is legal advice, and we can't promise any wording will hold up between you and the people who sign. Before you rely on this as part of a legal agreement, please run it past your own legal counsel. They know your business and where your signers are.",
+      lead: tr("One more thing, from us to you:"),
+      text: tr(
+        "we're software folks, not lawyers. Nothing in SignuDoc, including the standard text we include for your signers, is legal advice, and we can't promise any wording will hold up between you and the people who sign. Before you rely on this as part of a legal agreement, please run it past your own legal counsel. They know your business and where your signers are.",
+      ),
     },
   ],
-  agree: "I agree",
+  agree: tr("I agree"),
 } as const;
 
 /** Shown under the disclosure box in Settings, before anything is saved. */
-export const CUSTOM_DISCLOSURE_LEGAL_NOTE =
-  "We're not lawyers, and nothing here is legal advice, including the standard text we include for your signers. Please check any wording with your own legal counsel before you rely on it.";
+export const CUSTOM_DISCLOSURE_LEGAL_NOTE = tr(
+  "We're not lawyers, and nothing here is legal advice, including the standard text we include for your signers. Please check any wording with your own legal counsel before you rely on it.",
+);
 
 /**
  * A disclosure tidied the way it is stored: the same line endings and the

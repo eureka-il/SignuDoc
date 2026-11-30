@@ -16,6 +16,7 @@ import {
   type ResolvedSettings,
 } from "./settings.ts";
 import { getEnv, readEnv, type EnvSource } from "./utils/env.ts";
+import { tr } from "./i18n/index.ts";
 
 // Whether this install can send email to anyone, and what is left to do if
 // it cannot. Shown to the administrator in Settings.
@@ -372,8 +373,9 @@ async function findDomain(
 
   return {
     error: {
-      message:
+      message: tr(
         "This Resend account has too many domains to search. Send a test email to check instead.",
+      ),
     },
     match: null,
   };

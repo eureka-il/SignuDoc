@@ -18,6 +18,7 @@ import {
   verificationRequiredResponse,
   verifiedMethodsForRequest,
 } from "@/lib/signing-route";
+import { tr } from "@/lib/i18n";
 
 type FitRouteContext = {
   params: Promise<{
@@ -60,7 +61,7 @@ export async function POST(request: Request, context: FitRouteContext) {
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
-        { error: "Invalid request." },
+        { error: tr("Invalid request.") },
         { headers: NO_STORE, status: 400 },
       );
     }
@@ -91,7 +92,7 @@ export async function POST(request: Request, context: FitRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "The answer could not be checked right now." },
+      { error: tr("The answer could not be checked right now.") },
       { headers: NO_STORE, status: 500 },
     );
   }

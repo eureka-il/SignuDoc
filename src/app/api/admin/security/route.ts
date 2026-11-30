@@ -22,6 +22,7 @@ import {
   setTwoFactorRequirement,
   SignInSecurityError,
 } from "@/lib/sign-in-security";
+import { tr } from "@/lib/i18n";
 
 const noStore = { "cache-control": "private, no-store" };
 
@@ -80,8 +81,9 @@ export async function PUT(request: Request) {
   ) {
     return NextResponse.json(
       {
-        error:
+        error: tr(
           "Say whether two-step sign-in should be required, or choose both session limits.",
+        ),
       },
       { headers: noStore, status: 400 },
     );
@@ -89,7 +91,7 @@ export async function PUT(request: Request) {
 
   if ((await getSettings()).hosted) {
     return NextResponse.json(
-      { error: "This setting is for self-hosted installs." },
+      { error: tr("This setting is for self-hosted installs.") },
       { headers: noStore, status: 400 },
     );
   }
@@ -138,7 +140,7 @@ export async function PUT(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "That change could not be saved." },
+      { error: tr("That change could not be saved.") },
       { headers: noStore, status: 500 },
     );
   }

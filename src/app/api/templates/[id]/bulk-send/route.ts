@@ -18,6 +18,7 @@ import {
 import { DocumentImportError } from "@/lib/services/document-import";
 import { TemplateError } from "@/lib/templates";
 import { readLimitedBody } from "@/lib/utils/limited-body";
+import { tr } from "@/lib/i18n";
 
 type BulkSendRouteContext = {
   params: Promise<{
@@ -42,7 +43,7 @@ export async function POST(request: Request, context: BulkSendRouteContext) {
 
   if (bodyBytes === null) {
     return NextResponse.json(
-      { error: "This CSV is too large to send in one batch." },
+      { error: tr("This CSV is too large to send in one batch.") },
       { status: 413 },
     );
   }
@@ -55,7 +56,7 @@ export async function POST(request: Request, context: BulkSendRouteContext) {
     };
   } catch {
     return NextResponse.json(
-      { error: "This request was not valid JSON." },
+      { error: tr("This request was not valid JSON.") },
       { status: 400 },
     );
   }
@@ -101,7 +102,7 @@ export async function POST(request: Request, context: BulkSendRouteContext) {
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
-        { error: error.issues[0]?.message ?? "Invalid bulk send request." },
+        { error: error.issues[0]?.message ?? tr("Invalid bulk send request.") },
         { status: 400 },
       );
     }
@@ -130,7 +131,7 @@ export async function POST(request: Request, context: BulkSendRouteContext) {
     });
 
     return NextResponse.json(
-      { error: "Unable to send this template to many people." },
+      { error: tr("Unable to send this template to many people.") },
       { status: 500 },
     );
   }

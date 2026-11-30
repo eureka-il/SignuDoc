@@ -46,6 +46,7 @@ import {
   TemplateError,
 } from "./templates.ts";
 import { type SignatureMeaning } from "./types/domain.ts";
+import { tr } from "./i18n/index.ts";
 
 // Send one template to many people: each CSV row becomes its own envelope,
 // created from the template and sent the same way a hand-sent draft is.
@@ -53,20 +54,25 @@ import { type SignatureMeaning } from "./types/domain.ts";
 // A confirmed batch is stored by key so a retry does not send the same
 // envelopes again.
 
-export const missingBulkSendBatchKeyMessage =
-  "This send is missing its batch key.";
+export const missingBulkSendBatchKeyMessage = tr(
+  "This send is missing its batch key.",
+);
 
-export const bulkSendBatchMismatchMessage =
-  "This batch key was used with a different list.";
+export const bulkSendBatchMismatchMessage = tr(
+  "This batch key was used with a different list.",
+);
 
-export const bulkSendBatchBusyMessage =
-  "This batch is still sending. Wait a moment, then confirm again to see its results.";
+export const bulkSendBatchBusyMessage = tr(
+  "This batch is still sending. Wait a moment, then confirm again to see its results.",
+);
 
-export const bulkSendInvitationUnconfirmedMessage =
-  "This envelope was marked sent but the invitation was not recorded. Check your documents before sending this row again.";
+export const bulkSendInvitationUnconfirmedMessage = tr(
+  "This envelope was marked sent but the invitation was not recorded. Check your documents before sending this row again.",
+);
 
-export const bulkSendSkippedRowMessage =
-  "This row was skipped when this batch was first confirmed. Preview the list again and send it as a new batch to include it.";
+export const bulkSendSkippedRowMessage = tr(
+  "This row was skipped when this batch was first confirmed. Preview the list again and send it as a new batch to include it.",
+);
 
 export class BulkSendError extends Error {
   readonly statusCode: number;
@@ -148,7 +154,7 @@ export const BULK_SEND_CLAIM_STALE_SECONDS = 5 * 60;
 
 function describeSendFailure(error: unknown): string {
   if (error instanceof ZodError) {
-    return error.issues[0]?.message ?? "Invalid signer details.";
+    return error.issues[0]?.message ?? tr("Invalid signer details.");
   }
 
   if (
@@ -160,7 +166,7 @@ function describeSendFailure(error: unknown): string {
     return error.message;
   }
 
-  return "Unable to send this envelope.";
+  return tr("Unable to send this envelope.");
 }
 
 function isExpectedSendFailure(error: unknown): boolean {
@@ -556,7 +562,7 @@ function restoreStoredRow(
     ...row,
     envelopeId: stored.envelopeId,
     envelopePath: stored.envelopeId ? envelopePath(stored.envelopeId) : null,
-    reason: stored.reason ?? "Unable to send this envelope.",
+    reason: stored.reason ?? tr("Unable to send this envelope."),
     status: "failed",
   };
 }
@@ -674,7 +680,7 @@ async function sendOneRow(
     });
 
     if (!prepared) {
-      throw new EnvelopeMutationError("Envelope not found.", 404);
+      throw new EnvelopeMutationError(tr("Envelope not found."), 404);
     }
 
     if (prepared.status === "draft") {
@@ -725,8 +731,8 @@ async function sendOneRow(
   } catch (error) {
     if (
       error instanceof EnvelopeMutationError &&
-      (error.message === "Only draft envelopes can be sent." ||
-        error.message === "This envelope has already been sent.") &&
+      (error.message === tr("Only draft envelopes can be sent.") ||
+        error.message === tr("This envelope has already been sent.")) &&
       (await invitationWasRecorded(envelopeId, database))
     ) {
       return sentRow(row, envelopeId);
@@ -760,7 +766,7 @@ export async function bulkSendFromTemplate(
   });
 
   if (!template) {
-    throw new TemplateError("Template not found.", 404);
+    throw new TemplateError(tr("Template not found."), 404);
   }
 
   const unsendable =
@@ -781,7 +787,9 @@ export async function bulkSendFromTemplate(
 
   if (parsedInput.confirm && parsedInput.permittedUseConfirmed !== true) {
     throw new BulkSendError(
-      "Confirm that these envelopes are ordinary business agreements before sending.",
+      tr(
+        "Confirm that these envelopes are ordinary business agreements before sending.",
+      ),
       400,
     );
   }
@@ -791,7 +799,7 @@ export async function bulkSendFromTemplate(
   }
 
   if (parsedInput.confirm && !sender) {
-    throw new BulkSendError("Unable to send this envelope.", 500);
+    throw new BulkSendError(tr("Unable to send this envelope."), 500);
   }
 
   const parsedCsv = parseBulkSendCsv(

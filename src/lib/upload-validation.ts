@@ -3,20 +3,29 @@
 
 import { truncateToWholeCharacters } from "./text-truncate.ts";
 import { MAX_PDF_PAGES } from "./types/domain.ts";
+import { tr } from "./i18n/index.ts";
 
 // Matches envelopeTitleSchema in src/lib/schemas/common.ts.
 export const ENVELOPE_TITLE_MAX_LENGTH = 160;
 
-export const ENVELOPE_TITLE_REQUIRED_MESSAGE = "Give the envelope a title.";
-export const ENVELOPE_TITLE_TOO_LONG_MESSAGE = `Envelope title must be ${String(ENVELOPE_TITLE_MAX_LENGTH)} characters or fewer.`;
-export const ENVELOPE_TITLE_LIMIT_REACHED_MESSAGE = `Maximum ${String(ENVELOPE_TITLE_MAX_LENGTH)} characters reached.`;
+export const ENVELOPE_TITLE_REQUIRED_MESSAGE = tr("Give the envelope a title.");
+export const ENVELOPE_TITLE_TOO_LONG_MESSAGE = tr(
+  "Envelope title must be {ENVELOPE_TITLE_MAX_LENGTH} characters or fewer.",
+  { ENVELOPE_TITLE_MAX_LENGTH: String(ENVELOPE_TITLE_MAX_LENGTH) },
+);
+export const ENVELOPE_TITLE_LIMIT_REACHED_MESSAGE = tr(
+  "Maximum {ENVELOPE_TITLE_MAX_LENGTH} characters reached.",
+  { ENVELOPE_TITLE_MAX_LENGTH: String(ENVELOPE_TITLE_MAX_LENGTH) },
+);
 
-const DEFAULT_CREATE_ERROR_MESSAGE = "Something went wrong. Please try again.";
+const DEFAULT_CREATE_ERROR_MESSAGE = tr(
+  "Something went wrong. Please try again.",
+);
 
 const KNOWN_TITLE_SUGGESTIONS: Record<string, string> = {
   "nda-clientbravo-2026.pdf": "NDA - Client Bravo",
   "nda-client-bravo-2026.pdf": "NDA - Client Bravo",
-  "vendor-agreement-two-signer.pdf": "Vendor agreement - two signer flow",
+  "vendor-agreement-two-signer.pdf": tr("Vendor agreement - two signer flow"),
 };
 
 // Server 400/413 messages that reject the selected PDF itself rather than the
@@ -149,7 +158,7 @@ export function classifyEnvelopeCreateFailure(input: {
   if (input.status === 413) {
     return {
       clearSelectedFile: true,
-      message: rawMessage || "This file exceeds the 20 MB limit.",
+      message: rawMessage || tr("This file exceeds the 20 MB limit."),
       target: "upload",
     };
   }

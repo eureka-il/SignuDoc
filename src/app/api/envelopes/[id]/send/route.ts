@@ -14,6 +14,7 @@ import {
   getRequestPathname,
   getRequestUserAgent,
 } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeSendRouteContext = {
   params: Promise<{
@@ -62,8 +63,9 @@ export async function POST(
   if (body?.permittedUseConfirmed !== true) {
     return NextResponse.json(
       {
-        error:
+        error: tr(
           "Confirm that this envelope is an ordinary business agreement before sending.",
+        ),
       },
       { status: 400 },
     );
@@ -78,8 +80,9 @@ export async function POST(
   if (!options.success) {
     return NextResponse.json(
       {
-        error:
+        error: tr(
           "Choose a deadline between 1 and 365 days from now, reminders between 1 and 30 days apart, and a signature type this install offers.",
+        ),
       },
       { status: 400 },
     );
@@ -124,7 +127,7 @@ export async function POST(
     });
 
     return NextResponse.json(
-      { error: "Unable to send this envelope." },
+      { error: tr("Unable to send this envelope.") },
       { status: 500 },
     );
   }

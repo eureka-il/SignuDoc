@@ -9,6 +9,7 @@ import {
 } from "@/lib/envelopes";
 import { logRouteError } from "@/lib/security/logging";
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
+import { tr } from "@/lib/i18n";
 
 type EnvelopeFieldsRouteContext = {
   params: Promise<{
@@ -44,7 +45,7 @@ export async function PUT(
       const issue = error.issues[0];
 
       return NextResponse.json(
-        { error: issue?.message ?? "Invalid field update request." },
+        { error: issue?.message ?? tr("Invalid field update request.") },
         { status: 400 },
       );
     }
@@ -65,7 +66,7 @@ export async function PUT(
     });
 
     return NextResponse.json(
-      { error: "Unable to update this draft field list." },
+      { error: tr("Unable to update this draft field list.") },
       { status: 500 },
     );
   }

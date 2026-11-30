@@ -3,6 +3,7 @@ import { checkBotId } from "botid/server";
 import { isBotProtectedRoute } from "./botid-routes.ts";
 import { logSecurityEvent } from "./logging.ts";
 import { getClientIpAddress, getRequestPathname } from "./request.ts";
+import { tr } from "../i18n/index.ts";
 
 // Vercel BotID: an invisible check that the request comes from a real
 // browser. https://vercel.com/docs/botid
@@ -23,8 +24,9 @@ type RejectBotsOptions = {
 
 const CHECK_TIMEOUT_MS = 3000;
 
-export const BOT_REJECTION_MESSAGE =
-  "We could not confirm this request came from your browser. Reload the page and try again.";
+export const BOT_REJECTION_MESSAGE = tr(
+  "We could not confirm this request came from your browser. Reload the page and try again.",
+);
 
 export function isBotProtectionEnabled(): boolean {
   return process.env.NEXT_PUBLIC_BOTID === "1";

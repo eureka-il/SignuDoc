@@ -17,13 +17,14 @@ import {
 import { getClientIpAddress, getRequestPathname } from "@/lib/security/request";
 import { isHostedMode } from "@/lib/utils/env";
 import { readLimitedBody } from "@/lib/utils/limited-body";
+import { tr } from "@/lib/i18n";
 
 // The install's logo, set from the Organization tab in Settings.
 // Administrators only. The image is the request body itself.
 
 const privateNoStore = { "cache-control": "private, no-store" };
 
-const TOO_LARGE_MESSAGE = "The logo must be 512 KB or smaller.";
+const TOO_LARGE_MESSAGE = tr("The logo must be 512 KB or smaller.");
 
 async function authorize(request: Request) {
   const sessionResult = await requireAdminSession(request);
@@ -35,7 +36,7 @@ async function authorize(request: Request) {
   // The hosted service runs under its own name and mark.
   if (isHostedMode()) {
     return NextResponse.json(
-      { error: "This site does not use its own logo." },
+      { error: tr("This site does not use its own logo.") },
       { headers: privateNoStore, status: 409 },
     );
   }
@@ -108,7 +109,7 @@ export async function PUT(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "The logo could not be saved." },
+      { error: tr("The logo could not be saved.") },
       { headers: privateNoStore, status: 500 },
     );
   }
@@ -141,7 +142,7 @@ export async function DELETE(request: Request) {
     });
 
     return NextResponse.json(
-      { error: "The logo could not be removed." },
+      { error: tr("The logo could not be removed.") },
       { headers: privateNoStore, status: 500 },
     );
   }
