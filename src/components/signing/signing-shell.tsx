@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
 import type {
   SigningPayload,
   SigningVerificationState,
@@ -34,33 +35,38 @@ const tokenStateCopy: Record<
   { description: string; title: string }
 > = {
   error: {
-    title: "Something went wrong. Please try again.",
-    description:
+    title: tr("Something went wrong. Please try again."),
+    description: tr(
       "We couldn't load this document right now. Reload the page or request a fresh signing link from the sender.",
+    ),
   },
   expired: {
-    title: "This link has expired",
-    description: "Request a new signing link from the sender.",
+    title: tr("This link has expired"),
+    description: tr("Request a new signing link from the sender."),
   },
   "already-signed": {
-    title: "You've already finished",
-    description:
+    title: tr("You've already finished"),
+    description: tr(
       "You already signed or approved this document. No further action is needed.",
+    ),
   },
   completed: {
-    title: "This envelope has been completed",
-    description:
+    title: tr("This envelope has been completed"),
+    description: tr(
       "Everyone has signed this document. No further action is needed.",
+    ),
   },
   voided: {
-    title: "This envelope has been voided",
-    description:
+    title: tr("This envelope has been voided"),
+    description: tr(
       "The sender cancelled this document. No further action is needed.",
+    ),
   },
   declined: {
-    title: "This envelope has been declined",
-    description:
+    title: tr("This envelope has been declined"),
+    description: tr(
       "A signer declined, or an approver rejected, this document. No further action is needed.",
+    ),
   },
 };
 
@@ -100,7 +106,7 @@ export function SigningShell({
       <SigningStateScreen
         description={
           embedOrigin && state === "expired"
-            ? "Ask the app you are using for a new signing link."
+            ? tr("Ask the app you are using for a new signing link.")
             : tokenState.description
         }
         title={tokenState.title}

@@ -156,7 +156,7 @@ export function ShellButton({
       {loading ? (
         <span
           aria-hidden="true"
-          className="mr-2 inline-flex h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+          className="me-2 inline-flex h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"
         />
       ) : null}
       {children}

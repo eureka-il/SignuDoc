@@ -78,7 +78,7 @@ export default async function TermsPage() {
           You must not use SignuDoc for documents or notices that are excluded
           from SignuDoc&apos;s permitted scope, including:
         </p>
-        <ul className="list-disc space-y-2 pl-6">
+        <ul className="list-disc space-y-2 ps-6">
           <li>wills, codicils, and testamentary trusts;</li>
           <li>adoption, divorce, or other matters of family law;</li>
           <li>

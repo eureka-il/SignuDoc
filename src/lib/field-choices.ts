@@ -6,6 +6,7 @@ import {
   splitIntoWholeCharacters,
   toWellFormedText,
 } from "./whole-characters.ts";
+import { tr } from "./i18n/index.ts";
 
 export const MAX_FIELD_OPTIONS = 20;
 export const MAX_FIELD_OPTION_LENGTH = 80;
@@ -13,7 +14,7 @@ export const MIN_FIELD_OPTIONS = 2;
 export const MAX_RADIO_GROUP_BUTTONS = 20;
 export const MAX_NUMBER_ENTRY_LENGTH = 40;
 
-export const NUMBER_ENTRY_MESSAGE = "Enter a number, such as 1250 or 12.5.";
+export const NUMBER_ENTRY_MESSAGE = tr("Enter a number, such as 1250 or 12.5.");
 
 // Plain digits with an optional sign and decimal part, or the same with a
 // comma between every three digits. A comma used as a decimal mark ("12,5")

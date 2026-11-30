@@ -1,4 +1,5 @@
 import { SIGNUDOC_NAME, type Branding } from "../branding.ts";
+import { DIRECTION, tr, trHtml } from "../i18n/index.ts";
 import { getEnv, type EnvSource } from "../utils/env.ts";
 import { escapeHtml } from "../utils/html.ts";
 import { requireConfigValue } from "./service-config.ts";
@@ -17,13 +18,13 @@ type FooterLink = {
 // absolute URLs. Either way the email gets an absolute URL.
 function buildFooterLinks(branding: Branding, env: EnvSource): FooterLink[] {
   const candidates: Array<[label: string, url: string | null]> = [
-    ["Terms of Service", branding.termsUrl],
+    [tr("Terms of Service"), branding.termsUrl],
     // Without the organization's own policy, the notice built from the
     // install's settings.
     branding.privacyUrl || branding.hosted
-      ? ["Privacy Policy", branding.privacyUrl]
-      : ["Privacy notice", getEnv(env).appUrl ? "/signer-privacy" : null],
-    ["Contact", branding.contactUrl],
+      ? [tr("Privacy Policy"), branding.privacyUrl]
+      : [tr("Privacy notice"), getEnv(env).appUrl ? "/signer-privacy" : null],
+    [tr("Contact"), branding.contactUrl],
   ];
   const links = candidates.filter((candidate): candidate is [string, string] =>
     Boolean(candidate[1]),
@@ -63,6 +64,13 @@ function buildLogoHeader(branding: Branding, env: EnvSource): string {
   ].join("");
 }
 
+/** A Hebrew email reads right to left; mail programs ignore the page's own. */
+function withDirection(html: string): string {
+  return DIRECTION === "rtl"
+    ? `<div dir="rtl" style="direction:rtl;text-align:right;">${html}</div>`
+    : html;
+}
+
 /**
  * Appends the footer every email to a person carries: the install's terms,
  * privacy and contact links, where it has them. On a neutral install the
@@ -87,23 +95,39 @@ export function withUserEmailLegalFooter(
 
   if (!branding.hosted) {
     if (branding.supportAddress) {
-      textLines.push("", `Questions? Contact ${branding.supportAddress}.`);
+      textLines.push(
+        "",
+        tr("Questions? Contact {address}.", {
+          address: branding.supportAddress,
+        }),
+      );
       htmlLines.push(
-        `Questions? Contact <a href="mailto:${escapeHtml(branding.supportAddress)}">${escapeHtml(branding.supportAddress)}</a>.`,
+        trHtml("Questions? Contact {address}.", {
+          address: "\u0000",
+        }).replace(
+          "\u0000",
+          `<a href="mailto:${escapeHtml(branding.supportAddress)}">${escapeHtml(branding.supportAddress)}</a>`,
+        ),
       );
     }
 
     const sentBy = branding.organizationName
-      ? `Sent by ${branding.organizationName} using ${SIGNUDOC_NAME}.`
-      : `Sent using ${SIGNUDOC_NAME}.`;
+      ? tr("Sent by {organization} using {product}.", {
+          organization: branding.organizationName,
+          product: SIGNUDOC_NAME,
+        })
+      : tr("Sent using {product}.", { product: SIGNUDOC_NAME });
 
     textLines.push("", sentBy);
     htmlLines.push(escapeHtml(sentBy));
   }
 
   if (htmlLines.length === 0) {
-    return logoHeader
-      ? { htmlBody: `${logoHeader}${input.htmlBody}`, textBody: input.textBody }
+    return logoHeader || DIRECTION === "rtl"
+      ? {
+          htmlBody: withDirection(`${logoHeader}${input.htmlBody}`),
+          textBody: input.textBody,
+        }
       : input;
   }
 
@@ -113,7 +137,7 @@ export function withUserEmailLegalFooter(
   ].join("");
 
   return {
-    htmlBody: `${logoHeader}${input.htmlBody}${htmlFooter}`,
+    htmlBody: withDirection(`${logoHeader}${input.htmlBody}${htmlFooter}`),
     // Each entry starts with an empty line; one more newline puts that
     // empty line between the message and the footer.
     textBody: `${input.textBody}\n${textLines.join("\n")}`,

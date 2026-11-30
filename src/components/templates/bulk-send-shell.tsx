@@ -623,7 +623,7 @@ function RowTable({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[40rem] border-separate border-spacing-y-2 text-left text-sm">
+      <table className="w-full min-w-[40rem] border-separate border-spacing-y-2 text-start text-sm">
         <caption className="sr-only">
           {result.summary.sent > 0 ? "Bulk send results" : "Bulk send preview"}
         </caption>
@@ -643,7 +643,7 @@ function RowTable({
         <tbody>
           {result.rows.map((row) => (
             <tr className="well" key={row.rowNumber}>
-              <td className="rounded-l-xl px-3 py-3 font-semibold">
+              <td className="rounded-s-xl px-3 py-3 font-semibold">
                 {row.rowNumber}
               </td>
               <td className="px-3 py-3">
@@ -662,7 +662,7 @@ function RowTable({
                 </td>
               ))}
               <td className="px-3 py-3">{row.title}</td>
-              <td className="rounded-r-xl px-3 py-3">
+              <td className="rounded-e-xl px-3 py-3">
                 {row.envelopePath ? (
                   <Link
                     className="font-semibold text-(--accent-ink) underline-offset-4 hover:underline"

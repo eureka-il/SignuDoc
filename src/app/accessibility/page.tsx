@@ -45,7 +45,7 @@ export default async function AccessibilityPage() {
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
           What currently works best
         </h2>
-        <ul className="list-disc space-y-2 pl-6">
+        <ul className="list-disc space-y-2 ps-6">
           <li>
             Account creation, log in, dashboard, settings, and most non-canvas
             forms use semantic controls and are intended to be keyboard
@@ -67,7 +67,7 @@ export default async function AccessibilityPage() {
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
           Known limitations
         </h2>
-        <ul className="list-disc space-y-2 pl-6">
+        <ul className="list-disc space-y-2 ps-6">
           <li>
             The PDF preview is rendered on a canvas and is therefore not a fully
             semantic representation of the source document for screen readers.

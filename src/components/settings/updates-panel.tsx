@@ -182,7 +182,7 @@ function ReleaseNotes({ notes }: { notes: string }) {
 
     if (item) {
       return (
-        <p className="flex gap-2 pl-1" key={index}>
+        <p className="flex gap-2 ps-1" key={index}>
           <span aria-hidden="true">•</span>
           <span>{clean(item[1])}</span>
         </p>
@@ -203,7 +203,7 @@ function HowToUpdate({ status }: { status: UpdateStatus }) {
       </h3>
       {repository && !repository.isUpstream ? (
         <>
-          <ol className="max-w-2xl list-decimal space-y-2 pl-5 text-sm leading-6 text-(--secondary)">
+          <ol className="max-w-2xl list-decimal space-y-2 ps-5 text-sm leading-6 text-(--secondary)">
             <li>
               In your repository{" "}
               <a

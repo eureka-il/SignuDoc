@@ -80,7 +80,7 @@ export default async function SignerPrivacyPage() {
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-(--fg)">
           What is collected
         </h2>
-        <ul className="list-disc space-y-2 pl-6">
+        <ul className="list-disc space-y-2 ps-6">
           <li>Your name and email address, given by the sender.</li>
           <li>
             What you enter: your signature or initials (typed or drawn), dates,

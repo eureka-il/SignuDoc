@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 function List({ items }: { items: string[] }) {
   return (
-    <ul className="list-disc space-y-2 pl-6">
+    <ul className="list-disc space-y-2 ps-6">
       {items.map((item) => (
         <li key={item}>{item}</li>
       ))}

@@ -381,7 +381,7 @@ function ComparisonTable() {
     <div className="panel overflow-hidden">
       {/* Desktop table */}
       <div className="hidden p-3 sm:block">
-        <table className="w-full border-separate border-spacing-0 text-left">
+        <table className="w-full border-separate border-spacing-0 text-start">
           <thead>
             <tr>
               <th className="w-[36%] px-5 py-4 text-[0.8125rem] font-semibold text-(--tertiary)">
@@ -467,7 +467,7 @@ function ComparisonMobileRow({
       >
         {label}
       </span>
-      <span className="max-w-[58%] text-right">
+      <span className="max-w-[58%] text-end">
         <ComparisonValue advantage={advantage} value={value} />
       </span>
     </div>

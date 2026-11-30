@@ -1,7 +1,7 @@
 export default function CanvasLoading() {
   return (
     <div className="grid min-h-[calc(100vh-73px)] lg:grid-cols-[272px_minmax(0,1fr)]">
-      <aside className="hidden py-5 pl-5 lg:block">
+      <aside className="hidden py-5 ps-5 lg:block">
         <div className="panel space-y-2 rounded-[1.25rem] p-4">
           <div className="h-4 w-20 animate-pulse rounded-full bg-[#eeeff4]" />
           {Array.from({ length: 5 }).map((_, index) => (

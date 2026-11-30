@@ -17,6 +17,7 @@ import {
   type EnvelopeRecord,
 } from "./schemas/envelope.ts";
 import { type SignerRecord } from "./schemas/signer.ts";
+import { tr, trHtml } from "./i18n/index.ts";
 import { getBranding } from "./settings.ts";
 import {
   lockEnvelopeAuditChain,
@@ -257,32 +258,42 @@ function buildReminderEmail(input: {
 }) {
   const automatic = input.kind === "automatic";
   const action = describeRequestedAction(input.signerRole);
-  const subject = automatic
-    ? `Reminder: ${input.senderName} is waiting for your ${action.noun} on "${input.envelopeTitle}"`
-    : `${input.senderName} sent you a reminder to ${action.verb} "${input.envelopeTitle}"`;
-  const introLine = automatic
-    ? `${input.senderName} is still waiting for your ${action.noun} on "${input.envelopeTitle}", sent through ${input.branding.productName}.`
-    : `${input.senderName} sent you a reminder to ${action.verb} "${input.envelopeTitle}" through ${input.branding.productName}.`;
+  const values = {
+    product: input.branding.productName,
+    sender: input.senderName,
+    title: input.envelopeTitle,
+  };
+  const subject = tr(
+    automatic ? action.waitingSubject : action.reminderSubject,
+    values,
+  );
+  const introLine = tr(
+    automatic ? action.waitingLine : action.reminderLine,
+    values,
+  );
   const deadlineLine = buildDeadlineLine(input.expiresAt);
+  const newestLine = tr(
+    "If you receive a newer invitation or reminder link, use the newest one.",
+  );
   const textBody = [
-    `Hi ${input.signerName},`,
+    tr("Hi {name},", { name: input.signerName }),
     "",
     introLine,
     "",
-    `${action.linkText} here:`,
+    `${action.linkText}:`,
     input.signingUrl,
     ...(deadlineLine ? ["", deadlineLine] : []),
     "",
-    `You do not need a ${input.branding.productName} account to ${action.accountLine}.`,
-    "If you receive a newer invitation or reminder link, use the newest one.",
+    tr(action.accountLine, values),
+    newestLine,
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(input.signerName)},</p>`,
+    `<p>${trHtml("Hi {name},", { name: input.signerName })}</p>`,
     `<p>${escapeHtml(introLine)}</p>`,
     `<p><a href="${escapeHtml(input.signingUrl)}">${escapeHtml(action.linkText)}</a></p>`,
     deadlineLine ? `<p>${escapeHtml(deadlineLine)}</p>` : "",
-    `<p>You do not need a ${escapeHtml(input.branding.productName)} account to ${action.accountLine}.</p>`,
-    "<p>If you receive a newer invitation or reminder link, use the newest one.</p>",
+    `<p>${escapeHtml(tr(action.accountLine, values))}</p>`,
+    `<p>${escapeHtml(newestLine)}</p>`,
   ].join("");
   const legalFooter = withUserEmailLegalFooter(
     {

@@ -288,7 +288,7 @@ export function OrganizationSettings({
           ) : null}
 
           <fieldset className="space-y-4 border-t border-(--border) pt-8">
-            <legend className="float-left mb-4 w-full text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
+            <legend className="float-start mb-4 w-full text-lg font-extrabold tracking-[-0.02em] text-(--fg)">
               Who can create an account
             </legend>
             <p className="clear-both max-w-2xl text-sm leading-6 text-(--secondary)">
@@ -742,7 +742,7 @@ function EmailSetupPanel() {
             </p>
           ))}
           {summary.steps ? (
-            <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-(--secondary) marker:font-semibold marker:text-(--fg)">
+            <ol className="list-decimal space-y-2 ps-5 text-sm leading-6 text-(--secondary) marker:font-semibold marker:text-(--fg)">
               {summary.steps.map((step) => (
                 <li key={step.text}>
                   {step.text}
@@ -1012,7 +1012,7 @@ function DnsRecordsTable({
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-(--border)">
-      <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+      <table className="w-full min-w-[640px] border-collapse text-start text-sm">
         <caption className="sr-only">DNS records to add for {domain}</caption>
         <thead>
           <tr className="border-b border-(--border) bg-(--surface) text-xs text-(--tertiary)">

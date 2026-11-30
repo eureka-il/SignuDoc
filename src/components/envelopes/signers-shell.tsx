@@ -514,7 +514,7 @@ function SignerCard({
               onClick={() => onMove("earlier")}
               type="button"
             >
-              <ChevronLeftIcon aria-hidden="true" className="-ml-1 size-4" />
+              <ChevronLeftIcon aria-hidden="true" className="-ms-1 size-4" />
               Earlier
             </button>
             <button
@@ -525,7 +525,7 @@ function SignerCard({
               type="button"
             >
               Later
-              <ChevronRightIcon aria-hidden="true" className="-mr-1 size-4" />
+              <ChevronRightIcon aria-hidden="true" className="-me-1 size-4" />
             </button>
             <button
               aria-label={`Remove signer ${order}`}

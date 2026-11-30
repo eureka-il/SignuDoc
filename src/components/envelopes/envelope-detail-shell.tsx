@@ -799,7 +799,7 @@ export function EnvelopeDetailShell({
         ) : null}
 
         {reminderHelperText ? (
-          <p className="mt-4 text-sm leading-6 text-(--secondary) lg:text-right">
+          <p className="mt-4 text-sm leading-6 text-(--secondary) lg:text-end">
             {reminderHelperText}
           </p>
         ) : null}
@@ -1034,15 +1034,15 @@ export function EnvelopeDetailShell({
 
           <ol className="mt-5 space-y-5">
             {activeRecord.timeline.map((event, index) => (
-              <li className="relative pl-7" key={event.id}>
+              <li className="relative ps-7" key={event.id}>
                 <span
                   aria-hidden="true"
-                  className={`absolute left-0 top-1.5 size-3 rounded-full ring-4 ring-white ${timelineToneClasses[event.tone]}`}
+                  className={`absolute start-0 top-1.5 size-3 rounded-full ring-4 ring-white ${timelineToneClasses[event.tone]}`}
                 />
                 {index < activeRecord.timeline.length - 1 ? (
                   <span
                     aria-hidden="true"
-                    className="absolute left-[5.5px] top-5 h-[calc(100%+0.5rem)] w-px bg-(--border)"
+                    className="absolute start-[5.5px] top-5 h-[calc(100%+0.5rem)] w-px bg-(--border)"
                   />
                 ) : null}
                 <p className="text-[0.8125rem] font-semibold text-(--tertiary)">

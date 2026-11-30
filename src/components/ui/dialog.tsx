@@ -156,7 +156,7 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="ghost"
-              className="absolute right-4 top-4"
+              className="absolute end-4 top-4"
               size="icon-sm"
             >
               <XIcon />
@@ -214,7 +214,7 @@ function DialogTitle({
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "pr-8 text-[1.375rem] leading-tight font-extrabold tracking-[-0.02em] text-[var(--fg)]",
+        "pe-8 text-[1.375rem] leading-tight font-extrabold tracking-[-0.02em] text-[var(--fg)]",
         className,
       )}
       {...props}

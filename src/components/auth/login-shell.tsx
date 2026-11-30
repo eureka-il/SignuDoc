@@ -490,7 +490,7 @@ function LiveLoginShell({
             </>
           ) : passwordSignIn === "fallback" ? (
             <button
-              className="w-fit p-0 text-left text-sm font-bold text-(--accent-ink) underline-offset-4 hover:underline"
+              className="w-fit p-0 text-start text-sm font-bold text-(--accent-ink) underline-offset-4 hover:underline"
               onClick={() => setShowPasswordForm(true)}
               type="button"
             >
@@ -501,7 +501,7 @@ function LiveLoginShell({
           <div className="flex flex-col gap-3 border-t border-(--border) pt-5 text-sm text-(--secondary)">
             {showPasswordForm ? (
               <button
-                className="w-fit p-0 text-left font-bold text-(--accent-ink) underline-offset-4 hover:underline"
+                className="w-fit p-0 text-start font-bold text-(--accent-ink) underline-offset-4 hover:underline"
                 onClick={openForgotPasswordModal}
                 type="button"
               >
@@ -875,7 +875,7 @@ function SecondStepCard({ onRestart, onSignedIn }: SecondStepCardProps) {
 
         <div className="border-t border-(--border) pt-5 text-sm">
           <button
-            className="w-fit p-0 text-left font-bold text-(--accent-ink) underline-offset-4 hover:underline"
+            className="w-fit p-0 text-start font-bold text-(--accent-ink) underline-offset-4 hover:underline"
             onClick={() => {
               setUseBackupCode((current) => !current);
               setCode("");

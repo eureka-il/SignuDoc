@@ -141,6 +141,7 @@ import {
   signingStepOf,
   SigningStepError,
 } from "./signing-steps.ts";
+import { tr, trHtml } from "./i18n/index.ts";
 import { escapeHtml } from "./utils/html.ts";
 import { hasEmbedOrigins, isEmbeddedEnvelope } from "./embedding.ts";
 import { releaseSentWebhook } from "./webhooks/outbox.ts";
@@ -1736,19 +1737,26 @@ function buildVoidNotificationEmail(input: {
   /** The signer had already signed, so the document they signed won't be completed. */
   signerSigned?: boolean;
 }) {
-  const subject = `"${input.envelopeTitle}" was voided by ${input.senderName}`;
-  const outcome = input.signerSigned
-    ? "The signing process has been canceled, so the document you signed will not be completed. No further action is needed."
-    : "The signing process has been canceled. No further action is needed.";
+  const values = {
+    product: input.branding.productName,
+    sender: input.senderName,
+    title: input.envelopeTitle,
+  };
+  const subject = tr('"{title}" was voided by {sender}', values);
+  const outcome = tr(
+    input.signerSigned
+      ? "The signing process has been canceled, so the document you signed will not be completed. No further action is needed."
+      : "The signing process has been canceled. No further action is needed.",
+  );
   const textBody = [
-    `Hi ${input.signerName},`,
+    tr("Hi {name},", { name: input.signerName }),
     "",
-    `${input.senderName} voided "${input.envelopeTitle}" in ${input.branding.productName}.`,
+    tr('{sender} voided "{title}" in {product}.', values),
     outcome,
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(input.signerName)},</p>`,
-    `<p>${escapeHtml(input.senderName)} voided &ldquo;${escapeHtml(input.envelopeTitle)}&rdquo; in ${escapeHtml(input.branding.productName)}.</p>`,
+    `<p>${trHtml("Hi {name},", { name: input.signerName })}</p>`,
+    `<p>${trHtml("{sender} voided &ldquo;{title}&rdquo; in {product}.", values)}</p>`,
     `<p>${escapeHtml(outcome)}</p>`,
   ].join("");
   const legalFooter = withUserEmailLegalFooter(

@@ -98,6 +98,7 @@ import {
   type FieldType,
 } from "./types/domain.ts";
 import { getEnv } from "./utils/env.ts";
+import { tr, trHtml } from "./i18n/index.ts";
 import { escapeHtml } from "./utils/html.ts";
 import {
   isEnvelopeExpired,
@@ -393,21 +394,25 @@ function buildCompletionSenderEmail(input: {
   senderName: string;
 }) {
   const completedUrl = getEnvelopeUrl(input.envelopeId);
-  const subject = `"${input.envelopeTitle}" is fully signed`;
+  const values = {
+    product: input.branding.productName,
+    title: input.envelopeTitle,
+  };
+  const subject = tr('"{title}" is fully signed', values);
   const textBody = [
-    `Hi ${input.senderName},`,
+    tr("Hi {name},", { name: input.senderName }),
     "",
-    `"${input.envelopeTitle}" has been fully signed in ${input.branding.productName}.`,
-    "The final signed PDF and certificate are ready in your dashboard.",
+    tr('"{title}" has been fully signed in {product}.', values),
+    tr("The final signed PDF and certificate are ready in your dashboard."),
     "",
-    "Review the completed envelope:",
+    tr("Review the completed envelope:"),
     completedUrl,
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(input.senderName)},</p>`,
-    `<p>&ldquo;${escapeHtml(input.envelopeTitle)}&rdquo; has been fully signed in ${escapeHtml(input.branding.productName)}.</p>`,
-    "<p>The final signed PDF and certificate are ready in your dashboard.</p>",
-    `<p><a href="${escapeHtml(completedUrl)}">Review the completed envelope</a></p>`,
+    `<p>${trHtml("Hi {name},", { name: input.senderName })}</p>`,
+    `<p>${trHtml("&ldquo;{title}&rdquo; has been fully signed in {product}.", values)}</p>`,
+    `<p>${escapeHtml(tr("The final signed PDF and certificate are ready in your dashboard."))}</p>`,
+    `<p><a href="${escapeHtml(completedUrl)}">${escapeHtml(tr("Review the completed envelope"))}</a></p>`,
   ].join("");
   const legalFooter = withUserEmailLegalFooter(
     {
@@ -439,27 +444,43 @@ function buildDeclineNotificationEmail(input: {
   signerName: string;
 }) {
   const envelopeUrl = getEnvelopeUrl(input.envelopeId);
-  const verb = input.rejected ? "rejected" : "declined";
-  const subject = `"${input.envelopeTitle}" was ${verb} by ${input.signerName}`;
+  const values = {
+    email: input.signerEmail,
+    product: input.branding.productName,
+    signer: input.signerName,
+    title: input.envelopeTitle,
+  };
+  const subject = tr(
+    input.rejected
+      ? '"{title}" was rejected by {signer}'
+      : '"{title}" was declined by {signer}',
+    values,
+  );
+  const declineLine = tr(
+    input.rejected
+      ? '{signer} ({email}) rejected "{title}" in {product}.'
+      : '{signer} ({email}) declined "{title}" in {product}.',
+    values,
+  );
   const reasonLine = input.declineReason?.trim()
-    ? `Reason provided: ${input.declineReason.trim()}`
+    ? tr("Reason provided: {reason}", { reason: input.declineReason.trim() })
     : null;
   const textBody = [
-    `Hi ${input.senderName},`,
+    tr("Hi {name},", { name: input.senderName }),
     "",
-    `${input.signerName} (${input.signerEmail}) ${verb} "${input.envelopeTitle}" in ${input.branding.productName}.`,
+    declineLine,
     ...(reasonLine ? ["", reasonLine] : []),
     "",
-    "Review the envelope:",
+    tr("Review the envelope:"),
     envelopeUrl,
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(input.senderName)},</p>`,
-    `<p>${escapeHtml(input.signerName)} (${escapeHtml(input.signerEmail)}) ${verb} &ldquo;${escapeHtml(input.envelopeTitle)}&rdquo; in ${escapeHtml(input.branding.productName)}.</p>`,
+    `<p>${trHtml("Hi {name},", { name: input.senderName })}</p>`,
+    `<p>${escapeHtml(declineLine)}</p>`,
     reasonLine
-      ? `<p><strong>Reason provided:</strong> ${escapeHtml(input.declineReason!.trim())}</p>`
+      ? `<p><strong>${escapeHtml(tr("Reason provided:"))}</strong> ${escapeHtml(input.declineReason!.trim())}</p>`
       : "",
-    `<p><a href="${escapeHtml(envelopeUrl)}">Review the envelope</a></p>`,
+    `<p><a href="${escapeHtml(envelopeUrl)}">${escapeHtml(tr("Review the envelope"))}</a></p>`,
   ].join("");
   const legalFooter = withUserEmailLegalFooter(
     {
@@ -491,33 +512,40 @@ function buildCompletionSignerEmail(input: {
   signerName: string;
   signedDownloadUrl: string;
 }) {
-  const subject = `"${input.envelopeTitle}" is fully signed`;
-  const textBody = [
-    `Hi ${input.signerName},`,
-    "",
-    `"${input.envelopeTitle}" from ${input.senderName} has been fully signed in ${input.branding.productName}.`,
-    ...(input.copyOnly
-      ? [`${input.senderName} asked for you to receive a copy.`]
-      : []),
+  const values = {
+    days: RECIPIENT_DOWNLOAD_LINK_TTL_DAYS,
+    product: input.branding.productName,
+    sender: input.senderName,
+    title: input.envelopeTitle,
+  };
+  const attachedLine = tr(
     input.attached
       ? "The completed document and its certificate are attached. Keep them: they are your copy of the agreement."
       : "The completed document and its certificate are ready.",
+  );
+  const copyLine = tr("{sender} asked for you to receive a copy.", values);
+  const subject = tr('"{title}" is fully signed', values);
+  const textBody = [
+    tr("Hi {name},", { name: input.signerName }),
     "",
-    `Download links (available for ${RECIPIENT_DOWNLOAD_LINK_TTL_DAYS} days; an expired link offers to send a new one):`,
-    `Signed PDF: ${input.signedDownloadUrl}`,
-    `Redacted certificate: ${input.evidenceDownloadUrl}`,
+    tr('"{title}" from {sender} has been fully signed in {product}.', values),
+    ...(input.copyOnly ? [copyLine] : []),
+    attachedLine,
+    "",
+    tr(
+      "Download links (available for {days} days; an expired link offers to send a new one):",
+      values,
+    ),
+    `${tr("Signed PDF")}: ${input.signedDownloadUrl}`,
+    `${tr("Redacted certificate")}: ${input.evidenceDownloadUrl}`,
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(input.signerName)},</p>`,
-    `<p>&ldquo;${escapeHtml(input.envelopeTitle)}&rdquo; from ${escapeHtml(input.senderName)} has been fully signed in ${escapeHtml(input.branding.productName)}.</p>`,
-    input.copyOnly
-      ? `<p>${escapeHtml(input.senderName)} asked for you to receive a copy.</p>`
-      : "",
-    input.attached
-      ? "<p>The completed document and its certificate are attached. Keep them: they are your copy of the agreement.</p>"
-      : "<p>The completed document and its certificate are ready.</p>",
-    `<p>Download links are available for ${RECIPIENT_DOWNLOAD_LINK_TTL_DAYS} days. An expired link offers to send a new one.</p>`,
-    `<p><a href="${escapeHtml(input.signedDownloadUrl)}">Download signed PDF</a><br /><a href="${escapeHtml(input.evidenceDownloadUrl)}">Download redacted certificate</a></p>`,
+    `<p>${trHtml("Hi {name},", { name: input.signerName })}</p>`,
+    `<p>${trHtml("&ldquo;{title}&rdquo; from {sender} has been fully signed in {product}.", values)}</p>`,
+    input.copyOnly ? `<p>${escapeHtml(copyLine)}</p>` : "",
+    `<p>${escapeHtml(attachedLine)}</p>`,
+    `<p>${escapeHtml(tr("Download links are available for {days} days. An expired link offers to send a new one.", values))}</p>`,
+    `<p><a href="${escapeHtml(input.signedDownloadUrl)}">${escapeHtml(tr("Download signed PDF"))}</a><br /><a href="${escapeHtml(input.evidenceDownloadUrl)}">${escapeHtml(tr("Download redacted certificate"))}</a></p>`,
   ].join("");
   const legalFooter = withUserEmailLegalFooter(
     {
@@ -1528,20 +1556,29 @@ export async function sendSignerEmailCode(
   }
 
   const minutes = Math.round(EMAIL_CODE_TTL_SECONDS / 60);
+  const codeValues = {
+    minutes: String(minutes),
+    product: branding.productName,
+    title: context.envelope.title,
+  };
+  const expiryLine = tr(
+    "It works for {minutes} minutes. If you did not just open a signing link, ignore this email.",
+    codeValues,
+  );
   const textBody = [
-    `Hi ${context.signer.name},`,
+    tr("Hi {name},", { name: context.signer.name }),
     "",
-    `Your code to open "${context.envelope.title}" in ${branding.productName} is:`,
+    tr('Your code to open "{title}" in {product} is:', codeValues),
     "",
     issued.code,
     "",
-    `It works for ${String(minutes)} minutes. If you did not just open a signing link, ignore this email.`,
+    expiryLine,
   ].join("\n");
   const htmlBody = [
-    `<p>Hi ${escapeHtml(context.signer.name)},</p>`,
-    `<p>Your code to open &ldquo;${escapeHtml(context.envelope.title)}&rdquo; in ${escapeHtml(branding.productName)} is:</p>`,
-    `<p style="font-size:24px;font-weight:700;letter-spacing:4px">${issued.code}</p>`,
-    `<p>It works for ${String(minutes)} minutes. If you did not just open a signing link, ignore this email.</p>`,
+    `<p>${trHtml("Hi {name},", { name: context.signer.name })}</p>`,
+    `<p>${trHtml("Your code to open &ldquo;{title}&rdquo; in {product} is:", codeValues)}</p>`,
+    `<p dir="ltr" style="font-size:24px;font-weight:700;letter-spacing:4px">${issued.code}</p>`,
+    `<p>${escapeHtml(expiryLine)}</p>`,
   ].join("");
   const body = withUserEmailLegalFooter({ htmlBody, textBody }, branding);
   let delivery: Awaited<ReturnType<EmailService["send"]>>;
@@ -1549,7 +1586,7 @@ export async function sendSignerEmailCode(
   try {
     delivery = await emailService.send({
       htmlBody: body.htmlBody,
-      subject: `Your code for "${context.envelope.title}"`,
+      subject: tr('Your code for "{title}"', { title: context.envelope.title }),
       template: "signing_code",
       textBody: body.textBody,
       to: context.signer.email,

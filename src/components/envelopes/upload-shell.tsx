@@ -222,7 +222,7 @@ function UploadShellLayout({
           ) : null}
 
           {summary ? (
-            <section className="well flex items-center gap-4 p-3.5 pr-4">
+            <section className="well flex items-center gap-4 p-3.5 pe-4">
               <span className="flex h-[4.5rem] w-14 shrink-0 items-center justify-center">
                 {previewUrl ? (
                   // A blob: URL drawn in this browser from the chosen file.

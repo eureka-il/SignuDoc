@@ -57,6 +57,7 @@ export default defineConfig({
           : `npx next build && npx next start --port ${String(port)}`,
       env: {
         APP_URL: baseURL,
+        NEXT_PUBLIC_APP_LOCALE: "en",
         BETTER_AUTH_SECRET: "e2e-only-secret-not-used-anywhere-else-0123456789",
         BETTER_AUTH_URL: baseURL,
         DATABASE_URL: e2eDatabaseUrl,

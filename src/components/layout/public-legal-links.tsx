@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { useBranding } from "@/components/layout/branding-provider";
 import { SIGNUDOC_NAME, SIGNUDOC_URL } from "@/lib/branding";
+import { tr } from "@/lib/i18n";
 import { PUBLIC_COPYRIGHT_YEAR, publicFooterLinks } from "@/lib/legal";
 import { cn } from "@/lib/cn";
 import { PERMITTED_USE_PATH } from "@/lib/permitted-uses";
@@ -45,7 +46,10 @@ export function PublicLegalFooter({
               {
                 external: true,
                 href: branding.termsUrl,
-                label: labelVariant === "long" ? "Terms of Service" : "Terms",
+                label:
+                  labelVariant === "long"
+                    ? tr("Terms of Service")
+                    : tr("Terms"),
               },
             ]
           : []),
@@ -55,12 +59,14 @@ export function PublicLegalFooter({
           ? {
               external: true,
               href: branding.privacyUrl,
-              label: labelVariant === "long" ? "Privacy Policy" : "Privacy",
+              label:
+                labelVariant === "long" ? tr("Privacy Policy") : tr("Privacy"),
             }
           : {
               external: false,
               href: "/signer-privacy",
-              label: labelVariant === "long" ? "Privacy notice" : "Privacy",
+              label:
+                labelVariant === "long" ? tr("Privacy notice") : tr("Privacy"),
             },
       ];
 
@@ -68,7 +74,8 @@ export function PublicLegalFooter({
   links.push({
     external: false,
     href: PERMITTED_USE_PATH,
-    label: labelVariant === "long" ? "What this is for" : "E-signatures",
+    label:
+      labelVariant === "long" ? tr("What this is for") : tr("E-signatures"),
   });
 
   return (
@@ -81,7 +88,7 @@ export function PublicLegalFooter({
 
           {links.length > 0 ? (
             <nav
-              aria-label="Footer"
+              aria-label={tr("Footer")}
               className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
             >
               {links.map((link) =>
@@ -115,7 +122,7 @@ export function PublicLegalFooter({
               rel="noreferrer"
               target="_blank"
             >
-              Powered by {SIGNUDOC_NAME}
+              {tr("Powered by {product}", { product: SIGNUDOC_NAME })}
             </a>
           )}
         </div>

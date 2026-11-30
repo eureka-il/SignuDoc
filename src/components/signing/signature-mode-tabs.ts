@@ -8,6 +8,8 @@ import {
 } from "react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 
+import { tr } from "../../lib/i18n/index.ts";
+
 export type SignatureMode = "drawn" | "typed";
 
 export type SignatureModeTabsPrimitives = {
@@ -62,12 +64,12 @@ export function SignatureModeTabs({
       createElement(
         primitives.Trigger,
         { className: triggerClassName, value: "typed" },
-        "Type",
+        tr("Type"),
       ),
       createElement(
         primitives.Trigger,
         { className: triggerClassName, value: "drawn" },
-        "Draw",
+        tr("Draw"),
       ),
     ),
     // Both tabpanels stay mounted in the DOM so every tab's aria-controls

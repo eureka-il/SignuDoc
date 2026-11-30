@@ -43,7 +43,7 @@ export function CanvasShell({
             href={backHref}
             onClick={onBack}
           >
-            <ChevronLeftIcon aria-hidden="true" className="-ml-1 size-4" />
+            <ChevronLeftIcon aria-hidden="true" className="-ms-1 size-4" />
             {backLabel}
           </Link>
           <div className="min-w-0 text-center">

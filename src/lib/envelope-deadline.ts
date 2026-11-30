@@ -1,3 +1,4 @@
+import { LOCALE } from "./i18n/index.ts";
 import {
   DEFAULT_ENVELOPE_DEADLINE_DAYS,
   MAX_ENVELOPE_DEADLINE_DAYS,
@@ -93,14 +94,17 @@ export function nextSignerLinkExpiresAt(
     : turnStartsAt + SIGNING_LINK_TTL_SECONDS;
 }
 
-const deadlineFormatter = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  month: "long",
-  timeZone: "UTC",
-  year: "numeric",
-});
+const deadlineFormatter = new Intl.DateTimeFormat(
+  LOCALE === "he" ? "he-IL" : "en-US",
+  {
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    month: "long",
+    timeZone: "UTC",
+    year: "numeric",
+  },
+);
 
 /** "December 12, 2026 at 9:20 PM UTC" */
 export function formatDeadline(unixTimestamp: number): string {

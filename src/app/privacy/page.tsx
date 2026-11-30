@@ -46,7 +46,7 @@ export default async function PrivacyPage() {
           2. Information we collect
         </h2>
         <p>We may collect the following categories of information:</p>
-        <ul className="list-disc space-y-2 pl-6">
+        <ul className="list-disc space-y-2 ps-6">
           <li>
             <strong>Account information</strong>, such as name, email address,
             password credentials, email-verification status, session data, and
@@ -86,7 +86,7 @@ export default async function PrivacyPage() {
           3. Where the information comes from
         </h2>
         <p>We collect information directly from you when you:</p>
-        <ul className="list-disc space-y-2 pl-6">
+        <ul className="list-disc space-y-2 ps-6">
           <li>create or use an account;</li>
           <li>upload or send a document;</li>
           <li>complete, decline, or download a signing package;</li>
@@ -105,7 +105,7 @@ export default async function PrivacyPage() {
           4. How we use information
         </h2>
         <p>We may use information to:</p>
-        <ul className="list-disc space-y-2 pl-6">
+        <ul className="list-disc space-y-2 ps-6">
           <li>create and manage accounts;</li>
           <li>deliver signing workflows and completed document packages;</li>
           <li>verify email addresses and send transactional messages;</li>
@@ -190,7 +190,7 @@ export default async function PrivacyPage() {
           Depending on where you live and the nature of your relationship with
           SignuDoc, you may have rights to:
         </p>
-        <ul className="list-disc space-y-2 pl-6">
+        <ul className="list-disc space-y-2 ps-6">
           <li>know or access the personal information we hold about you;</li>
           <li>request correction of inaccurate information;</li>
           <li>request deletion of information, subject to legal exceptions;</li>

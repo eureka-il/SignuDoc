@@ -5,6 +5,7 @@ import {
   withTransaction,
 } from "./db/connection.ts";
 import { formatDeadline } from "./envelope-deadline.ts";
+import { tr } from "./i18n/index.ts";
 import { sendAutomaticEnvelopeReminder } from "./reminders.ts";
 import { recordAuditEvent } from "./services/audit.ts";
 import { createEmailService, type EmailService } from "./services/email.ts";
@@ -174,20 +175,27 @@ export function buildExpiryNotice(envelope: ExpiredEnvelopeRow) {
   const appUrl = resolveAppUrl();
   const link = appUrl ? `${appUrl}/envelopes/${envelope.id}` : null;
   const waitingOn = envelope.waitingOn
-    ? ` It was still waiting on ${envelope.waitingOn}.`
+    ? ` ${tr("It was still waiting on {who}.", { who: envelope.waitingOn })}`
     : "";
-  const recoveryLine =
+  const recoveryLine = tr(
     envelope.delivery === "embedded"
       ? "To give signers more time, open the envelope and set a new deadline. Previous embedded signing links stay expired, so your app will need to request a fresh signing link before signing can resume. If the document is no longer needed, void it."
-      : "To give signers more time, open the envelope and set a new deadline. The signing link that was already sent will work again. If the document is no longer needed, void it.";
+      : "To give signers more time, open the envelope and set a new deadline. The signing link that was already sent will work again. If the document is no longer needed, void it.",
+  );
+  const owner = envelope.ownerName?.trim() || envelope.ownerEmail;
 
   return {
-    subject: `"${envelope.title}" expired before everyone signed`,
+    subject: tr('"{title}" expired before everyone signed', {
+      title: envelope.title,
+    }),
     template: "expiry_notice" as const,
     textBody: [
-      `Hello ${envelope.ownerName?.trim() || envelope.ownerEmail},`,
+      tr("Hello {name},", { name: owner }),
       "",
-      `The deadline for "${envelope.title}" passed on ${formatDeadline(envelope.expiresAt)}.${waitingOn} Nobody can sign it now.`,
+      `${tr('The deadline for "{title}" passed on {date}.', {
+        date: formatDeadline(envelope.expiresAt),
+        title: envelope.title,
+      })}${waitingOn} ${tr("Nobody can sign it now.")}`,
       "",
       recoveryLine,
       ...(link ? ["", link] : []),

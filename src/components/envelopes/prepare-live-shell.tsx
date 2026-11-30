@@ -950,7 +950,7 @@ function PrepareLiveShellContent({
     >
       <div className="grid min-h-[calc(100vh-73px)] lg:grid-cols-[272px_minmax(0,1fr)_304px]">
         <aside className="hidden lg:block">
-          <div className="sticky top-[4.5rem] flex max-h-[calc(100vh-4.5rem)] flex-col gap-4 overflow-y-auto py-5 pl-5">
+          <div className="sticky top-[4.5rem] flex max-h-[calc(100vh-4.5rem)] flex-col gap-4 overflow-y-auto py-5 ps-5">
             <section className="panel space-y-3 rounded-[1.25rem] p-4">
               <p className="section-eyebrow px-1">Fields</p>
               <div className="grid gap-2">
@@ -1128,6 +1128,7 @@ function PrepareLiveShellContent({
                   : ""
               }`}
               data-paper-grid
+              dir="ltr"
               onPointerCancel={endDocumentPan}
               onPointerDown={beginDocumentPan}
               onPointerMove={handleDocumentPanMove}
@@ -1285,7 +1286,7 @@ function PrepareLiveShellContent({
         </section>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-[4.5rem] flex max-h-[calc(100vh-4.5rem)] flex-col gap-4 overflow-y-auto py-5 pr-5">
+          <div className="sticky top-[4.5rem] flex max-h-[calc(100vh-4.5rem)] flex-col gap-4 overflow-y-auto py-5 pe-5">
             <section className="panel space-y-3 rounded-[1.25rem] p-4">
               <p className="section-eyebrow px-1">Inspector</p>
               <div>
@@ -1488,7 +1489,7 @@ function FieldToolButton({ isActive, onSelect, tool }: FieldToolButtonProps) {
     <button
       aria-label={tool.label}
       aria-pressed={isActive}
-      className={`flex min-h-12 items-center gap-3 rounded-[0.875rem] px-2.5 text-left text-sm font-bold transition ${
+      className={`flex min-h-12 items-center gap-3 rounded-[0.875rem] px-2.5 text-start text-sm font-bold transition ${
         isActive
           ? "bg-(--accent) text-white shadow-(--shadow-sm)"
           : "bg-(--surface) text-(--fg) hover:bg-(--accent-softer) hover:text-(--accent-ink)"
@@ -1506,7 +1507,7 @@ function FieldToolButton({ isActive, onSelect, tool }: FieldToolButtonProps) {
       </span>
       <span className="flex-1">{tool.label}</span>
       <span
-        className={`pr-1.5 text-xs font-semibold ${
+        className={`pe-1.5 text-xs font-semibold ${
           isActive ? "text-white/85" : "text-(--tertiary)"
         }`}
       >
@@ -1526,7 +1527,7 @@ function SignerCard({
   return (
     <button
       aria-pressed={isActive}
-      className={`w-full rounded-[0.875rem] px-3 py-3 text-left transition ${
+      className={`w-full rounded-[0.875rem] px-3 py-3 text-start transition ${
         isActive
           ? "bg-(--accent-softer) ring-2 ring-(--accent)"
           : "bg-(--surface) hover:bg-(--accent-softer)"
@@ -1753,7 +1754,7 @@ function FieldEditor({
               return (
                 <button
                   aria-pressed={isAssigned}
-                  className={`flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-left text-sm font-bold transition ${
+                  className={`flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-start text-sm font-bold transition ${
                     isAssigned
                       ? "bg-(--accent-softer) text-(--fg) ring-2 ring-(--accent)"
                       : "bg-(--surface) text-(--fg) hover:bg-(--accent-softer)"
