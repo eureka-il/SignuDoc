@@ -826,6 +826,15 @@ export async function sendManualEnvelopeNudge(
  * one: it was signed, voided or expired, reminders were turned off, or a
  * reminder went out since the job listed it.
  */
+/** EUREKA: Saturday in Israel is a rest day, so no automatic reminder email goes out. The reminder stays due and is sent on the next run. */
+export function isSaturdayInIsrael(unixSeconds: number): boolean {
+  return (
+    new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jerusalem", weekday: "long" }).format(
+      new Date(unixSeconds * 1000),
+    ) === "Saturday"
+  );
+}
+
 export async function sendAutomaticEnvelopeReminder(
   envelopeId: string,
   {
@@ -838,6 +847,10 @@ export async function sendAutomaticEnvelopeReminder(
     signerId?: string;
   } = {},
 ): Promise<boolean> {
+  if (isSaturdayInIsrael(nowUnixTimestamp)) {
+    return false;
+  }
+
   if (await isEmbeddedEnvelope(envelopeId, database)) {
     return false;
   }
